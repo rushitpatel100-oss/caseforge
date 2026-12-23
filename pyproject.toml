@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "caseforge"
+version = "0.1.0"
+description = "An AI agent that designs, writes, runs and proves test cases for Python code"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["anthropic>=2.25,<3", "coverage>=7.6", "pydantic>=2", "pytest>=8"]
+
+[project.scripts]
+caseforge = "caseforge.cli:main"
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "S"]
+ignore = ["S101", "S603"]  # assert in tests; subprocess calls use fixed argument lists

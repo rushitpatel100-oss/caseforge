@@ -1,0 +1,73 @@
+# How to design a test case generator agent
+
+## 1. What makes it an agent
+
+A single prompt returns text once. An agent works in a loop: the model picks an action, our code runs it, and the result goes back to the model.
+
+```mermaid
+flowchart LR
+    I[Source and requirements] --> M[Claude picks the next action]
+    M -->|tool call| T[Tools: plan, write, run, mutate, report bug]
+    T -->|result| M
+    M -->|says it is done| G{Quality gate}
+    G -->|gaps| M
+    G -->|all met| R[Tests, test cases, report]
+```
+
+| Part of an agent | Here | File |
+|---|---|---|
+| Goal and role | System prompt and task | `agent.py` |
+| Reasoning | Claude | `agent.py` |
+| Actions | Seven narrow tools | `workspace.py` |
+| Memory | The message history, plus the recorded plan and bugs | `agent.py`, `workspace.py` |
+| Feedback | Test results, coverage, mutants | `runner.py` |
+| Stop condition | Quality gate, turn limit | `workspace.py`, `agent.py` |
+
+## 2. How test cases are generated
+
+1. **Plan.** Each case gets an ID, requirement, technique, priority, steps and expected result.
+2. **Write.** The plan becomes a pytest module.
+3. **Run.** Failures and uncovered branches return to the model.
+4. **Judge failures.** Is the test wrong, or the code? A real defect becomes a bug report and a strict `xfail` test, which fails loudly once someone fixes the bug.
+5. **Mutate.** Surviving mutants show which assertions are weak.
+6. **Gate.** Our code repeats the measurements and decides.
+
+## 3. Design decisions
+
+**A gate in code, not a second AI reviewer.** Coverage and mutation results are facts. They cost no tokens and cannot be talked round.
+
+**Mutation testing, because coverage alone misleads.** A test without assertions can reach 100% coverage and catch nothing. In the demo the first suite has 84% coverage but misses 10 of 23 planted bugs.
+
+**Requirements before code.** A model that reads only the code tends to confirm what the code does, bugs included.
+
+**Narrow tools, no shell.** Fewer tools mean fewer mistakes and a smaller risk if a source file contains text that tries to steer the model.
+
+**One agent, not several.** Planner, writer and reviewer agents would pass the same context around and cost more. Split them only when one agent measurably falls short.
+
+**A loop written by hand.** The SDK has a tool runner. Here the loop is about 50 lines, because the gate and the trace belong inside it.
+
+## 4. QA activities it automates
+
+| Activity | Automated | Still needs a person |
+|---|---|---|
+| Test design and documentation | Yes | Are the requirements right? |
+| Unit test scripting | Yes | Review before merging |
+| Finding coverage gaps | Yes | |
+| Traceability from requirement to test | Yes | |
+| Defect reports | Drafted | Confirm and prioritise |
+| Exploratory and usability testing | No | Yes |
+
+## 5. Measuring whether it helps
+
+Compare with your current tests, on your own modules: branch coverage, mutation score, share of generated tests kept after review, real bugs found, and tokens per module (in `run.json`). Run each module several times, because results vary.
+
+## 6. Where AI in testing may go
+
+These are expectations, not facts.
+
+- **Tests that follow change:** agents run on each pull request and update only the affected tests.
+- **Beyond unit tests:** the same loop with browser or API tools. The gate then needs other measures, such as covered user journeys.
+- **Production feedback:** incidents and logs become new test cases.
+- **A changing QA role:** less scripting, more work on requirements, risk and judging what agents produce.
+
+The hard part stays the same: knowing what correct means. That is why this project starts from requirements and measures everything it can.
