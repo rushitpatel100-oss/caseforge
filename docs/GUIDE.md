@@ -18,7 +18,7 @@ flowchart LR
 |---|---|---|
 | Goal and role | System prompt and task | `agent.py` |
 | Reasoning | Claude | `agent.py` |
-| Actions | Seven narrow tools, plus one for the blind step | `workspace.py` |
+| Actions | Eight narrow tools, plus one for the blind step | `workspace.py` |
 | Expected results | Requirements only, compared with the code | `oracle.py` |
 | Memory | The message history, plus the recorded plan and bugs | `agent.py`, `workspace.py` |
 | Feedback | Test results, coverage, mutants | `runner.py` |
@@ -26,13 +26,13 @@ flowchart LR
 
 ## 2. How test cases are generated
 
-1. **Work out expected results.** In a separate conversation, the model sees only the requirements, signatures and docstrings. CaseForge runs its examples on the real code. Mismatches are worked out again, without saying that anything was wrong. Two equal answers that differ from the code confirm a conflict.
+1. **Work out expected results.** In a separate conversation, the model sees only the requirements, signatures and docstrings. CaseForge finds the limits in the requirements, such as `$100.00 or more`, and asks for a case exactly on each. Then it runs the examples on the real code. Mismatches are worked out again in a new conversation, without saying that anything was wrong.
 2. **Plan.** Each case gets an ID, requirement, technique, priority, steps and expected result.
 3. **Write.** The plan becomes a pytest module.
-4. **Run.** Failures and uncovered branches return to the model.
+4. **Run.** Failures and uncovered branches return to the model. It then sends only the tests that change, not the whole file.
 5. **Judge failures.** Is the test wrong, or the code? A real defect becomes a bug report and a strict `xfail` test, which fails loudly once someone fixes the bug.
 6. **Mutate.** Surviving mutants show which assertions are weak.
-7. **Gate.** Our code repeats the measurements and decides. It also runs the tests against a copy of the code that gives the required results: a passing test that breaks there was asserting the wrong answer.
+7. **Gate.** Our code repeats the measurements and decides. Mismatches with the expected results are not gaps, because the model may be the one that is wrong. A bug report settles one if its test passes on a copy of the code that gives the expected result. The rest are left for a person, and the run ends as "needs review". If the gate is not met, the report still lists the differences that two blind answers agree on.
 
 ## 3. Design decisions
 
@@ -43,6 +43,10 @@ flowchart LR
 **Requirements before code.** A model that sees the code tends to confirm what the code does, bugs included, even when told not to. So the first step hides the code instead of relying on the prompt.
 
 **Narrow tools, no shell.** Fewer tools mean fewer mistakes and a smaller risk if a source file contains text that tries to steer the model.
+
+**Small edits and a limit on tests.** A small local model spent a whole run rewriting an ever longer test file. So once a version of the file runs, the tool for writing the whole file is taken away and single tests are replaced by name. The gate limits the number of tests; work over the limit is kept, not refused.
+
+**Say what is missing early.** Small models may keep checking work that is already done and never reach the gate. So a passing test run also lists what the gate would reject, or says that everything is complete.
 
 **One agent, not several.** Planner, writer and reviewer agents would pass the same context around and cost more. Split them only when one agent measurably falls short.
 

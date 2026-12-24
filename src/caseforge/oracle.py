@@ -2,17 +2,35 @@
 
 import ast
 import json
+import re
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, BeforeValidator
 
 from .runner import _python
 
 MAX_EXAMPLES = 40
+ID = r"\b[A-Z][A-Z0-9]*-\d+\b"
+LIMIT_WORDS = (r"\b(or (more|less|fewer|above|below|over|under|higher|lower|later|earlier)|at (least|most)|"
+               r"between|up to|(more|less|fewer|greater|higher|lower) than|above|below|over|under|exceeds?|"
+               r"inclusive|exclusive|minimum|maximum|limit)\b")
+
+
+def _text(value: Any) -> Any:
+    """Small models often send 9000 instead of "9000"."""
+    return value if isinstance(value, str) else repr(value)
+
+
+def _parsed(value: Any) -> Any:
+    """Small models sometimes send the whole list as JSON text."""
+    try:
+        return json.loads(value) if isinstance(value, str) else value
+    except ValueError:
+        return value
 
 
 class Example(BaseModel):
@@ -20,14 +38,42 @@ class Example(BaseModel):
     call: str
     working: str
     outcome: Literal["returns", "raises"]
-    expected: str
+    expected: Annotated[str, BeforeValidator(_text)]
+    limit: Annotated[str, BeforeValidator(_text)] = ""
+
+
+Examples = Annotated[list[Example], BeforeValidator(_parsed)]
+
+
+def _numbers(text: str) -> set[float]:
+    """Plain numbers. Skips percentages, IDs and names such as SAVE5."""
+    found = re.findall(r"(?<![\w.,-])(-?\d[\d,]*(?:\.\d+)?)(?![\w%]|\s*%|\.\d)", re.sub(ID, " ", text))
+    return {float(n.replace(",", "")) for n in found}
+
+
+def limits(requirements: str) -> list[tuple[str, float]]:
+    """(requirement ID, number) for each number in a sentence that sets a limit, such as `$100.00 or more`."""
+    found, current = [], ""
+    for line in requirements.splitlines():
+        if ids := re.findall(ID, line):
+            current = ids[0]
+        for sentence in re.split(r"(?<=[.;!?])\s+", line):
+            if re.search(LIMIT_WORDS, sentence, re.IGNORECASE):
+                found += [(current, n) for n in sorted(_numbers(sentence)) if (current, n) not in found]
+    return found
+
+
+def missing_limits(requirements: str, examples: list[Example]) -> list[str]:
+    """Limits that no example claims to sit exactly on."""
+    return [f"{req} {n:g}".strip() for req, n in limits(requirements)
+            if not any(req in e.requirement and n in _numbers(e.limit) for e in examples)]
 
 
 @dataclass
 class Checked:
     example: Example
     actual: str
-    verdict: Literal["agrees", "conflict", "withdrawn", "unresolved"]
+    verdict: Literal["agrees", "conflict", "withdrawn", "unresolved", "unusable"]
 
 
 def interface(source: str) -> tuple[str, set[str]]:
@@ -111,7 +157,7 @@ def same_answer(a: Example, b: Example) -> bool:
         a.outcome == "returns" and ast.literal_eval(a.expected) == ast.literal_eval(b.expected))
 
 
-# Added to a copy of the target, so that it gives the required result for the conflicting calls only.
+# Added to a copy of the target, so that it gives the worked-out result for one call only.
 PATCH = """
 
 def _caseforge_require(name, call, outcome, expected):
@@ -140,12 +186,12 @@ def _caseforge_require(name, call, outcome, expected):
     globals()[name] = wrapper
 
 
-for _caseforge_rule in RULES:
-    _caseforge_require(*_caseforge_rule)
+_caseforge_require(*RULE)
 """
 
 
-def corrected(source: str, conflicts: list[Checked]) -> str:
-    """The target as it would behave if the confirmed conflicts were fixed."""
-    rules = [(c.example.call.split("(")[0], c.example.call, c.example.outcome, c.example.expected) for c in conflicts]
-    return source + PATCH.replace("RULES", repr(rules))
+def corrected(source: str, checked: Checked) -> str:
+    """The target as it would behave if this call gave the worked-out result."""
+    e = checked.example
+    rule = (e.call.split("(")[0], e.call, e.outcome, e.expected)
+    return source + PATCH.replace("RULE", repr(rule))

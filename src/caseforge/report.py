@@ -23,8 +23,8 @@ td:first-child{white-space:nowrap}summary{cursor:pointer;padding:.3rem 0}
 """
 
 
-VERDICTS = {"agrees": "matches", "conflict": "breaks the requirement", "withdrawn": "withdrawn: first answer was wrong",
-            "unresolved": "needs a person"}
+VERDICTS = {"agrees": "matches", "conflict": "differs", "withdrawn": "withdrawn: first answer was wrong",
+            "unresolved": "unclear: two different answers", "unusable": "the call could not be judged"}
 
 
 def table(headers: list[str], rows: list[list[str]]) -> str:
@@ -46,6 +46,10 @@ def html(ws: Workspace, result: Result, label: str) -> str:
         f"{escape(result.status)}</strong> after {result.turns} turns and {result.gate_checks} gate checks.</p>",
         "<div class=tiles>" + "".join(f"<div><b>{v}</b>{n}</div>" for v, n in tiles) + "</div>",
     ]
+    if result.review:
+        parts.append("<h2>Needs your review</h2><p>The model's answer from the requirements differs from the code, and "
+                     "no reported bug settles it. Either one may be wrong.</p>"
+                     + "".join(f"<pre>{escape(r)}</pre>" for r in result.review))
     if result.gaps:
         parts.append("<h2>Open gaps</h2>" + "".join(f"<pre>{escape(g)}</pre>" for g in result.gaps))
     if ws.bugs:
