@@ -115,7 +115,25 @@ FULL_PLAN = [
 BUG = {"requirement": "REQ-3", "summary": "No discount at exactly $100.00: the code uses > instead of >=",
        "expected": "$90.00", "actual": "$100.00", "test_name": BUG_TEST}
 
+
+
+def _example(req: str, call: str, working: str, expected: str, outcome: str = "returns") -> dict:
+    return {"requirement": req, "call": call, "working": working, "outcome": outcome, "expected": expected}
+
+
+AT_LIMIT = _example("REQ-3", "order_total([(10000, 1)])", "10000 is $100.00, so 10% off: 9000. Free shipping.", "9000")
+EXPECTATIONS = [
+    _example("REQ-1", "order_total([(1000, 2), (4000, 1)])", "2000 + 4000 = 6000. Free shipping.", "6000"),
+    _example("REQ-2", "order_total([(60, 100)])", "100 is above 99", "ValueError", "raises"),
+    _example("REQ-3", "order_total([(9999, 1)])", "Below $100.00, no discount. Free shipping.", "9999"),
+    AT_LIMIT,
+    _example("REQ-4", "order_total([(300, 1)], 'SAVE5')", "300 - 500 is below 0, so 0. Shipping 799.", "799"),
+    _example("REQ-5", "order_total([(5000, 1)])", "Exactly $50.00, so free shipping.", "5000"),
+]
+
 SCRIPT: list[str | list[tuple[str, dict]]] = [
+    [("record_expectations", {"examples": EXPECTATIONS})],
+    [("record_expectations", {"examples": [AT_LIMIT]})],
     [("plan_test_cases", {"cases": FIRST_PLAN}), ("write_tests", {"code": HAPPY_PATH}), ("run_test_suite", {})],
     "The happy paths pass. Handing over to the quality gate.",
     [("plan_test_cases", {"cases": FULL_PLAN}), ("write_tests", {"code": FULL_SUITE.format(marker="")}),

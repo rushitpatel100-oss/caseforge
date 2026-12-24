@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 import caseforge
-from caseforge import agent, demo, report
+from caseforge import agent, demo, oracle, report
 from caseforge.cli import main
 from caseforge.runner import mutants, run_tests
 from caseforge.workspace import Workspace
@@ -55,6 +55,77 @@ def test_gate_rejects_cheating(ws, code, complaints):
     assert [c for c in complaints if c not in gaps] == []
 
 
+def conflict(call="order_total([(10000, 1)])", expected="9000", outcome="returns", req="REQ-3"):
+    example = oracle.Example(requirement=req, call=call, working="", outcome=outcome, expected=expected)
+    return oracle.Checked(example, "returns 10000", "conflict")
+
+
+XFAIL = "import pytest\nfrom pricing import order_total\n@pytest.mark.xfail(strict=True)\ndef test_bug():\n    "
+
+
+def conflict_gaps(ws, code, bug="REQ-3"):
+    ws.checked = [conflict()]
+    if bug:
+        call(ws, "report_bugs", bugs=[{"requirement": bug, "summary": "", "expected": "", "actual": "",
+                                       "test_name": "test_bug"}])
+    call(ws, "write_tests", code=code)
+    ws.measure(mutation=False)
+    return "\n".join(ws.conflict_gaps())
+
+
+def test_gate_rejects_a_test_that_repeats_the_codes_wrong_answer(ws):
+    code = "from pricing import order_total\ndef test_wrong():\n    assert order_total([(10000, 1)], None) == 10000"
+    gaps = conflict_gaps(ws, code, bug=None)
+    assert "test_wrong expects what the code does" in gaps and "The code breaks REQ-3" in gaps
+
+
+@pytest.mark.parametrize("body, bug, accepted", [
+    ("assert order_total([(10000, 1)]) == 9000", "REQ-3", True),
+    ("assert order_total([(10000, 1)]) == 9000", "REQ-1", False),  # filed under another requirement
+    ("assert order_total([(10000, 1)]) == 1", "REQ-3", False),  # xfail for a wrong reason
+    ("assert False", "REQ-3", False),
+])
+def test_gate_accepts_only_a_bug_test_that_proves_the_requirement(ws, body, bug, accepted):
+    assert (conflict_gaps(ws, XFAIL + body, bug) == "") is accepted
+
+
+def test_required_exception_replaces_the_result(ws):
+    ws.checked = [conflict("order_total([])", "ValueError", "raises", "REQ-1")]
+    call(ws, "write_tests", code="from pricing import order_total\ndef test_a(): assert order_total([]) == 799")
+    ws.measure(mutation=False)
+    assert "test_a expects what the code does" in "\n".join(ws.conflict_gaps())
+
+
+@pytest.mark.parametrize("second, verdict", [
+    ("9000", "conflict"), ("10000", "withdrawn"), ("8000", "unresolved"), (None, "unresolved")])
+def test_a_mismatch_needs_two_equal_blind_answers(ws, second, verdict):
+    first = [("record_expectations", {"examples": demo.EXPECTATIONS})]
+    again = [("record_expectations", {"examples": [demo.AT_LIMIT | {"expected": second}]})] if second else "Not sure."
+    agent.run(ws, demo.scripted_model([first, again, "Done."]), max_gate_checks=1, log=lambda _: None)
+    assert [c.verdict for c in ws.checked if c.example.call == "order_total([(10000, 1)])"] == [verdict]
+
+
+def test_interface_hides_the_implementation():
+    text, names = oracle.interface('"""Cents."""\nLIMIT = 7\ndef f(a: int = 1) -> int:\n    """Doc."""\n'
+                                   "    return a > 7  # why\ndef _g(): pass\n")
+    assert names == {"f"} and "f(a: int=1) -> int" in text and "Doc." in text and "Cents." in text
+    assert "7" not in text and "why" not in text
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("__import__('os').getcwd()", "1"), ("order_total(open('x'))", "1"), ("order_total([])", "1 if x else 2"),
+    ("order_total(", "1"), ("other([])", "1")])
+def test_only_literal_calls_of_the_target_are_run(ws, text, expected):
+    with pytest.raises(ValueError, match="cannot use"):
+        call_example = oracle.Example(requirement="R", call=text, working="", outcome="returns", expected=expected)
+        oracle.validate(call_example, ws.functions)
+
+
+def test_a_call_that_does_not_fit_the_signature_proves_nothing(ws):
+    bad = conflict("order_total()", "ValueError", "raises").example
+    assert oracle.compare(ws.root, ws.module, [bad])[0][1] is None
+
+
 def test_files_outside_the_project_cannot_be_read(ws):
     for path in ("../../etc/passwd", "/etc/passwd", "../project-other/x"):
         with pytest.raises(ValueError, match="no such project file"):
@@ -93,6 +164,7 @@ def test_endless_test_is_stopped(ws):
 
 
 def test_tool_mistakes_go_back_to_the_model(ws):
+    ws.requirements = ""  # no requirements, so no blind step
     script = [[("write_tests", {"code": "def ("}), ("no_such_tool", {}), ("read_file", {})], "Done."]
     result = agent.run(ws, demo.scripted_model(script), max_gate_checks=1, log=lambda _: None)
     assert [t["detail"].startswith("Error") for t in result.trace[:3]] == [True] * 3
@@ -100,6 +172,7 @@ def test_tool_mistakes_go_back_to_the_model(ws):
 
 
 def test_turn_limit_stops_the_loop(ws):
+    ws.requirements = ""
     result = agent.run(ws, demo.scripted_model([[("list_files", {})]] * 5), max_turns=2, log=lambda _: None)
     assert result.turns == 2 and result.status == "turn limit reached"
 
@@ -164,9 +237,15 @@ def test_claude_over_http(ws, api, monkeypatch):
     assert agent.run(ws, agent.claude("claude-opus-5-6", "medium"), log=lambda _: None).passed
     first = api.requests[0]
     assert first["output_config"] == {"effort": "medium"} and first["fallbacks"] == "default"
-    assert {t["name"] for t in first["tools"]} >= {"write_tests", "report_bugs"}
+    # The first two conversations are blind: one tool, and nothing from the function body.
+    for blind in api.requests[:2]:
+        assert [t["name"] for t in blind["tools"]] == ["record_expectations"]
+        assert "10_000" not in json.dumps(blind) and "COUPONS" not in json.dumps(blind)
+    assert "9000" not in json.dumps(api.requests[1])  # the second look is not told the first answer
+    main_requests = api.requests[2:]
+    assert {t["name"] for t in main_requests[0]["tools"]} >= {"write_tests", "report_bugs"}
     # History is append-only, which prompt caching and the API's thinking checks both rely on.
-    for before, after in zip(api.requests, api.requests[1:], strict=False):
+    for before, after in zip(main_requests, main_requests[1:], strict=False):
         assert after["messages"][: len(before["messages"])] == before["messages"]
 
 

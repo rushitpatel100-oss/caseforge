@@ -9,10 +9,12 @@ from typing import Literal
 from anthropic import beta_tool
 from pydantic import BaseModel
 
-from .runner import MutationRun, TestRun, run_mutation, run_tests
+from . import oracle
+from .runner import MutationRun, TestRun, outcomes_with, run_mutation, run_tests
 
 IGNORE = shutil.ignore_patterns(".*", "__pycache__", "node_modules", "venv", "env", "caseforge-out")
 MAX_FILE_CHARS = 60_000
+ID = r"\b[A-Z][A-Z0-9]*-\d+\b"
 
 
 class TestCase(BaseModel):
@@ -35,6 +37,11 @@ class Bug(BaseModel):
     test_name: str
 
 
+def _shares_id(a: str, b: str) -> bool:
+    ids = [set(re.findall(ID, text)) for text in (a, b)]
+    return bool(ids[0] & ids[1]) or a == b
+
+
 class Workspace:
     def __init__(self, root: Path, target: Path, requirements: Path | None, scratch: Path,
                  min_coverage: float = 90, min_mutation: float = 80):
@@ -52,10 +59,13 @@ class Workspace:
         self.module = self.target.removesuffix(".py").removesuffix("/__init__").replace("/", ".")
         self.test_file = f"test_{self.module.replace('.', '_')}_caseforge.py"
         self.requirements = requirements.read_text(encoding="utf-8") if requirements else ""
-        self.requirement_ids = sorted(set(re.findall(r"\b[A-Z][A-Z0-9]*-\d+\b", self.requirements)))
+        self.requirement_ids = sorted(set(re.findall(ID, self.requirements)))
         self.min_coverage, self.min_mutation = min_coverage, min_mutation
         self.cases: dict[str, TestCase] = {}
         self.bugs: dict[str, Bug] = {}
+        self.interface, self.functions = oracle.interface((self.root / self.target).read_text(encoding="utf-8"))
+        self.checked: list[oracle.Checked] = []
+        self.corrected_outcomes: dict[str, str] | None = None
         self.test_code = ""
         self.last_run: TestRun | None = None
         self.last_mutation: MutationRun | None = None
@@ -71,6 +81,44 @@ class Workspace:
         if mutation and self.last_run.ok and self.last_mutation is None:
             self.last_mutation = run_mutation(self.root, self.target, self.test_file)
             self.history[-1]["mutation"] = self.last_mutation.score
+
+    @property
+    def conflicts(self) -> list[oracle.Checked]:
+        return [c for c in self.checked if c.verdict == "conflict"]
+
+    def check_summary(self) -> str:
+        if not self.checked:
+            return "no expected results could be checked against the requirements"
+        count = [f"{sum(c.verdict == v for c in self.checked)} {text}" for v, text in (
+            ("agrees", "match the code"), ("conflict", "break a requirement"),
+            ("withdrawn", "withdrawn after a second look"), ("unresolved", "need a person"))]
+        return f"{len(self.checked)} expected results: " + ", ".join(count)
+
+    def conflict_gaps(self) -> list[str]:
+        """Rerun the tests against code that gives the required results: right tests notice, wrong ones break."""
+        if not self.conflicts or not self.last_run.ok:
+            return []
+        if self.corrected_outcomes is None:
+            source = (self.root / self.target).read_text(encoding="utf-8")
+            self.corrected_outcomes = outcomes_with(
+                self.root, self.target, oracle.corrected(source, self.conflicts), self.test_file)
+        before, after, found = self.last_run.outcomes, self.corrected_outcomes, []
+        facts = "\n".join(f"{c.example.requirement}: {c.example.call} must be: {c.example.outcome} "
+                          f"{c.example.expected}. The code {c.actual}." for c in self.conflicts)
+        for name, outcome in before.items():
+            if outcome == "passed" and after.get(name) != "passed":
+                found.append(f"{name} expects what the code does, but the requirements say otherwise. Assert the "
+                             f"required result, mark it strict xfail and report the bug.\n{facts}")
+        for req in sorted({c.example.requirement for c in self.conflicts}):
+            mine = [c for c in self.conflicts if c.example.requirement == req]
+            proof = [n for n, b in self.bugs.items() if before.get(n) == "xfailed" and _shares_id(b.requirement, req)]
+            # A required exception's message is unknown, so only required values can be proved by rerunning.
+            if any(c.example.outcome == "returns" for c in mine):
+                proof = [n for n in proof if after.get(n) == "failed"]  # a strict xfail fails once the bug is fixed
+            if not proof:
+                found.append(f"The code breaks {req}, but no reported bug has a strict xfail test that asserts the "
+                             f"required result.\n{facts}")
+        return found
 
     def gaps(self) -> list[str]:
         """The quality gate. Measured by us, never taken from the model's word."""
@@ -103,7 +151,34 @@ class Workspace:
         for name in self.bugs:
             if run.outcomes.get(name) != "xfailed":
                 found.append(f"A bug was reported for {name}, so that test must be a strict xfail.")
-        return found
+        return found + self.conflict_gaps()
+
+    def expectation_tool(self, store: dict[str, oracle.Example], need_all: bool = True):
+        """The only tool in the blind step, so the model cannot look at the code."""
+        reminded = False
+
+        @beta_tool
+        def record_expectations(examples: list[oracle.Example]) -> str:
+            """Record exact results that the requirements demand.
+
+            Args:
+                examples: One entry per call. `requirement` is the requirement ID. `call` is one Python call with
+                    literal arguments, such as f([(1, 2)], "x"). `working` is the calculation, step by step, in the
+                    units the function uses. `outcome` is returns or raises. `expected` is the final result as a
+                    Python literal, or the exception's class name.
+            """
+            nonlocal reminded
+            for e in examples[:oracle.MAX_EXAMPLES]:
+                valid = oracle.validate(e, self.functions)
+                store[valid.call] = valid
+            missing = [r for r in self.requirement_ids if not any(r in e.requirement for e in store.values())]
+            if need_all and missing and not reminded:
+                reminded = True
+                raise ValueError(f"recorded, but there is no example for {', '.join(missing)}. Add them, "
+                                 "or stop if they cannot be shown by one call.")
+            return f"Recorded {len(store)} expected results."
+
+        return record_expectations
 
     def tools(self) -> list:
         @beta_tool
@@ -152,6 +227,7 @@ class Workspace:
                 raise ValueError(f"syntax error, nothing was written: {e}") from e
             (self.root / self.test_file).write_text(code, encoding="utf-8")
             self.test_code, self.last_run, self.last_mutation = code, None, None
+            self.corrected_outcomes = None
             return f"Wrote {self.test_file}."
 
         @beta_tool

@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"\n{result.status.upper()}: {len(ws.cases)} test cases, {len(ws.bugs)} bugs found, "
           f"{result.input_tokens + result.output_tokens} tokens. Report: {args.out / 'report.html'}")
+    if ws.requirements:
+        print(f"Requirements check: {ws.check_summary()}.")
     if result.status.startswith("API error"):
         return 2
     return 0 if result.passed else 1

@@ -9,6 +9,7 @@ An AI agent that designs test cases for a Python module, writes them as pytest c
 - **It checks its own work.** The agent runs its tests and reads the failures and coverage.
 - **It proves the tests can catch bugs.** Mutation testing plants small bugs in the code. A test suite that misses them is sent back.
 - **The model does not decide when it is done.** Plain Python code measures the result and rejects skipped tests, uncovered requirements and unexplained failures.
+- **It works out the right answers before it sees the code.** Expected results come from the requirements alone. Where the code disagrees twice, the gate insists on a bug report and rejects tests that repeat the wrong answer.
 - **It reports bugs instead of hiding them.** When code breaks a requirement, the correct test stays and a bug is filed.
 
 ## Try it (no API key)
@@ -76,6 +77,7 @@ With Claude, your source code is sent to the Claude API. With Ollama it stays on
 ## Limits
 
 - One Python module per run, unit tests only.
+- The check against the requirements needs a requirements file and public functions that take and return plain values. It relies on the model reading the requirements correctly, so confirm reported bugs. Results marked "needs a person" do not fail the run.
 - At most 80 mutants per run, sampled evenly.
 - AI output varies between runs. Review the tests before you merge them.
 

@@ -18,19 +18,21 @@ flowchart LR
 |---|---|---|
 | Goal and role | System prompt and task | `agent.py` |
 | Reasoning | Claude | `agent.py` |
-| Actions | Seven narrow tools | `workspace.py` |
+| Actions | Seven narrow tools, plus one for the blind step | `workspace.py` |
+| Expected results | Requirements only, compared with the code | `oracle.py` |
 | Memory | The message history, plus the recorded plan and bugs | `agent.py`, `workspace.py` |
 | Feedback | Test results, coverage, mutants | `runner.py` |
 | Stop condition | Quality gate, turn limit | `workspace.py`, `agent.py` |
 
 ## 2. How test cases are generated
 
-1. **Plan.** Each case gets an ID, requirement, technique, priority, steps and expected result.
-2. **Write.** The plan becomes a pytest module.
-3. **Run.** Failures and uncovered branches return to the model.
-4. **Judge failures.** Is the test wrong, or the code? A real defect becomes a bug report and a strict `xfail` test, which fails loudly once someone fixes the bug.
-5. **Mutate.** Surviving mutants show which assertions are weak.
-6. **Gate.** Our code repeats the measurements and decides.
+1. **Work out expected results.** In a separate conversation, the model sees only the requirements, signatures and docstrings. CaseForge runs its examples on the real code. Mismatches are worked out again, without saying that anything was wrong. Two equal answers that differ from the code confirm a conflict.
+2. **Plan.** Each case gets an ID, requirement, technique, priority, steps and expected result.
+3. **Write.** The plan becomes a pytest module.
+4. **Run.** Failures and uncovered branches return to the model.
+5. **Judge failures.** Is the test wrong, or the code? A real defect becomes a bug report and a strict `xfail` test, which fails loudly once someone fixes the bug.
+6. **Mutate.** Surviving mutants show which assertions are weak.
+7. **Gate.** Our code repeats the measurements and decides. It also runs the tests against a copy of the code that gives the required results: a passing test that breaks there was asserting the wrong answer.
 
 ## 3. Design decisions
 
@@ -38,7 +40,7 @@ flowchart LR
 
 **Mutation testing, because coverage alone misleads.** A test without assertions can reach 100% coverage and catch nothing. In the demo the first suite has 84% coverage but misses 10 of 23 planted bugs.
 
-**Requirements before code.** A model that reads only the code tends to confirm what the code does, bugs included.
+**Requirements before code.** A model that sees the code tends to confirm what the code does, bugs included, even when told not to. So the first step hides the code instead of relying on the prompt.
 
 **Narrow tools, no shell.** Fewer tools mean fewer mistakes and a smaller risk if a source file contains text that tries to steer the model.
 
