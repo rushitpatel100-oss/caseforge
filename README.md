@@ -41,12 +41,23 @@ Install your project's own dependencies in the same environment. Requirements ar
 | Option | Default | Meaning |
 |---|---|---|
 | `--model` | `claude-opus-5-6` | Any current Claude model. `claude-haiku-5-5` is much cheaper. |
+| `--ollama` | off | Use this local Ollama model instead of Claude |
 | `--effort` | `medium` | How hard the model thinks |
 | `--min-coverage` / `--min-mutation` | 90 / 80 | Quality gate targets, in percent |
 | `--max-turns` | 40 | Limit on model calls, which caps cost |
 | `--out` | `caseforge-out` | Output folder |
 
 Output: `test_<module>_caseforge.py`, `TEST_CASES.md`, `report.html` and `run.json`. Your source files are never changed. Exit codes suit CI: 0 passed, 1 gaps remain, 2 could not run.
+
+### Free and private: a local model with Ollama
+
+Needs Ollama 0.14 or newer and a model that supports tools. Use the name shown by `ollama list`:
+
+```bash
+caseforge generate shop/pricing.py --requirements requirements.md --ollama qwen3.5:9b
+```
+
+Set the context length to 32768 first, in the Ollama app's settings or with `OLLAMA_CONTEXT_LENGTH=32768`. The default on most laptops is 4096, which is too small, so CaseForge stops with a message instead of giving bad results. Small models are slower and miss more than Claude; the quality gate shows what is still open.
 
 ## Security
 
@@ -60,7 +71,7 @@ mkdir -p caseforge-out
 docker run --rm -e ANTHROPIC_API_KEY -v "$PWD:/work:ro" -v "$PWD/caseforge-out:/tmp/out" caseforge generate shop/pricing.py --root . --out /tmp/out
 ```
 
-Your source code is sent to the Claude API. Claude Opus 5.6 requires 30-day data retention.
+With Claude, your source code is sent to the Claude API. With Ollama it stays on your machine. Claude Opus 5.6 requires 30-day data retention.
 
 ## Limits
 

@@ -2,6 +2,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -122,36 +123,64 @@ def test_missing_credentials_are_explained(tmp_path, capsys, monkeypatch):
     assert "SET ANTHROPIC_API_KEY" in capsys.readouterr().out.upper()
 
 
-def test_real_sdk_over_http(ws, monkeypatch):
-    """The real client against a local server: checks what we send and that replies drive the loop."""
-    requests = []
+@pytest.fixture
+def api(monkeypatch):
+    """A local server that plays the scripted replies and records what the real SDK sends."""
+    state = SimpleNamespace(requests=[], context=32768)
     replies = [demo.message(content, n) for n, content in enumerate(demo.SCRIPT)]
 
     class Api(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.reply(json.dumps({"models": [{"name": "qwen:9b", "context_length": state.context}]}))
+
         def do_POST(self):
-            requests.append(json.loads(self.rfile.read(int(self.headers["content-length"]))))
-            body = replies[len(requests) - 1].model_dump_json().encode()
-            self.send_response(200)
+            body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+            if self.path == "/api/generate":
+                return self.reply("{}", 200 if body["model"] == "qwen:9b" else 404)
+            state.requests.append(body)
+            self.reply(replies[len(state.requests) - 1].model_dump_json())
+
+        def reply(self, text, status=200):
+            self.send_response(status)
             self.send_header("content-type", "application/json")
-            self.send_header("content-length", str(len(body)))
+            self.send_header("content-length", str(len(text.encode())))
             self.end_headers()
-            self.wfile.write(body)
+            self.wfile.write(text.encode())
 
         def log_message(self, *args):
             pass
 
     server = HTTPServer(("127.0.0.1", 0), Api)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setenv("ANTHROPIC_BASE_URL", f"http://127.0.0.1:{server.server_port}")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    state.url = f"http://127.0.0.1:{server.server_port}"
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
-    try:
-        result = agent.run(ws, agent.claude("claude-opus-5-6", "medium"), log=lambda _: None)
-    finally:
-        server.shutdown()
-    assert result.passed
-    assert requests[0]["output_config"] == {"effort": "medium"} and requests[0]["fallbacks"] == "default"
-    assert {t["name"] for t in requests[0]["tools"]} >= {"write_tests", "report_bugs"}
+    yield state
+    server.shutdown()
+
+
+def test_claude_over_http(ws, api, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", api.url)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    assert agent.run(ws, agent.claude("claude-opus-5-6", "medium"), log=lambda _: None).passed
+    first = api.requests[0]
+    assert first["output_config"] == {"effort": "medium"} and first["fallbacks"] == "default"
+    assert {t["name"] for t in first["tools"]} >= {"write_tests", "report_bugs"}
     # History is append-only, which prompt caching and the API's thinking checks both rely on.
-    for before, after in zip(requests, requests[1:], strict=False):
+    for before, after in zip(api.requests, api.requests[1:], strict=False):
         assert after["messages"][: len(before["messages"])] == before["messages"]
+
+
+def test_ollama_over_http(ws, api):
+    assert agent.run(ws, agent.ollama("qwen:9b", api.url), log=lambda _: None).passed
+    assert api.requests[0]["model"] == "qwen:9b"
+    assert not {"fallbacks", "output_config", "cache_control"} & set(api.requests[0])
+
+
+def test_ollama_setup_problems_are_explained(api):
+    api.context = 4096
+    with pytest.raises(ValueError, match="only 4096 tokens"):
+        agent.ollama("qwen:9b", api.url)
+    with pytest.raises(ValueError, match="ollama list"):
+        agent.ollama("missing", api.url)
+    with pytest.raises(ValueError, match="Is Ollama running"):
+        agent.ollama("qwen:9b", "http://127.0.0.1:1")

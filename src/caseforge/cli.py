@@ -24,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     gen.add_argument("--requirements", type=Path, help="text or Markdown file with IDs such as REQ-1")
     gen.add_argument("--root", type=Path, help="folder that imports start from (default: the target's folder)")
     gen.add_argument("--model", default="claude-opus-5-6")
+    gen.add_argument("--ollama", metavar="MODEL", help="use this local Ollama model instead of Claude; no API key")
     gen.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     gen.add_argument("--min-coverage", type=percent, default=90)
     gen.add_argument("--min-mutation", type=percent, default=80)
@@ -43,8 +44,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 ws = Workspace(args.root or args.target.parent, args.target, args.requirements, Path(tmp),
                                args.min_coverage, args.min_mutation)
-                result = agent.run(ws, agent.claude(args.model, args.effort), args.max_turns)
-                label = args.model
+                model = agent.ollama(args.ollama) if args.ollama else agent.claude(args.model, args.effort)
+                result, label = agent.run(ws, model, args.max_turns), args.ollama or args.model
             report.write(ws, result, label, args.out)
     except (OSError, ValueError, SyntaxError) as e:
         print(f"caseforge: {e}", file=sys.stderr)

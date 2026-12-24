@@ -1,5 +1,7 @@
 """The agent loop: the model picks the next action, we run it, and the quality gate decides when it is done."""
 
+import json
+import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -56,6 +58,29 @@ def claude(model: str, effort: str) -> Model:
             raise anthropic.AnthropicError("no credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.") from e
 
     return call
+
+
+def ollama(model: str, url: str = "http://localhost:11434", min_context: int = 16_000) -> Model:
+    """A local model. Ollama speaks the same Messages API, minus caching, effort levels and fallbacks."""
+    def ask(path: str, body: dict | None = None) -> dict:
+        data = json.dumps(body).encode() if body else None
+        request = urllib.request.Request(url + path, data, {"Content-Type": "application/json"})  # noqa: S310
+        with urllib.request.urlopen(request, timeout=600) as reply:  # noqa: S310
+            return json.load(reply)
+
+    try:
+        ask("/api/generate", {"model": model, "stream": False})  # loads the model, generates nothing
+        context = next((m["context_length"] for m in ask("/api/ps")["models"]
+                        if model in (m["name"], m["name"].removesuffix(":latest"))), min_context)
+    except OSError as e:
+        raise ValueError(f"cannot load {model} from Ollama at {url} ({e}). Is Ollama running? See `ollama list`") from e
+    if context < min_context:  # Ollama would silently cut the start of the conversation
+        raise ValueError(f"Ollama gives {model} a context of only {context} tokens. Raise it to 32768 in the "
+                         "Ollama app's settings, or set OLLAMA_CONTEXT_LENGTH=32768 and restart Ollama.")
+    # Local models can need many minutes per reply, and a retry would start that work again.
+    client = anthropic.Anthropic(base_url=url, api_key="ollama", timeout=3600, max_retries=0)
+    return lambda messages, tools: client.beta.messages.create(
+        model=model, max_tokens=8_000, system=SYSTEM, messages=messages, tools=tools)
 
 
 def task(ws: Workspace) -> str:
