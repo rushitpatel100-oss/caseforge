@@ -7,6 +7,7 @@ name = "caseforge"
 version = "0.1.0"
 description = "An AI agent that designs, writes, runs and proves test cases for Python code"
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["anthropic>=2.25,<3", "coverage>=7.6", "pydantic>=2", "pytest>=8"]
 

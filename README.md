@@ -76,3 +76,7 @@ ruff check . && pytest
 ```
 
 [docs/GUIDE.md](docs/GUIDE.md) explains the agent design step by step.
+
+## License
+
+[MIT](LICENSE)
