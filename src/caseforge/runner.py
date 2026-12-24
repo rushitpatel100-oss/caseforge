@@ -76,6 +76,16 @@ def run_tests(root: Path, target: str, test_file: str, timeout: int = 60) -> Tes
         return run
 
 
+def outcomes_with(root: Path, target: str, source: str, test_file: str, timeout: int = 60) -> dict[str, str]:
+    """Outcomes of the same tests against a copy of the project whose target has other source code."""
+    with tempfile.TemporaryDirectory() as tmp:
+        copy, junit = Path(tmp, "p"), Path(tmp, "junit.xml")
+        shutil.copytree(root, copy)
+        (copy / target).write_text(source, encoding="utf-8")
+        _python([*PYTEST, f"--junitxml={junit}", test_file], copy, timeout)
+        return _outcomes(junit) if junit.exists() else {}
+
+
 def _outcomes(junit: Path) -> dict[str, str]:
     """Parametrized cases collapse into their function; the worst outcome wins."""
     rank = ["passed", "xfailed", "skipped", "failed"]

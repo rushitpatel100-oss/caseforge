@@ -8,7 +8,8 @@ An AI agent that designs test cases for a Python module, writes them as pytest c
 
 - **It checks its own work.** The agent runs its tests and reads the failures and coverage.
 - **It proves the tests can catch bugs.** Mutation testing plants small bugs in the code. A test suite that misses them is sent back.
-- **The model does not decide when it is done.** Plain Python code measures the result and rejects skipped tests, uncovered requirements and unexplained failures.
+- **The model does not decide when it is done.** Plain Python code measures the result and rejects skipped tests, tests that check nothing, uncovered requirements and unexplained failures.
+- **It works out the right answers before it sees the code.** Expected results come from the requirements alone. Where the code disagrees, either a reported bug proves it or the run ends as "needs review" instead of "passed". A run that fails still shows the confirmed differences.
 - **It reports bugs instead of hiding them.** When code breaks a requirement, the correct test stays and a bug is filed.
 
 ## Try it (no API key)
@@ -44,10 +45,11 @@ Install your project's own dependencies in the same environment. Requirements ar
 | `--ollama` | off | Use this local Ollama model instead of Claude |
 | `--effort` | `medium` | How hard the model thinks |
 | `--min-coverage` / `--min-mutation` | 90 / 80 | Quality gate targets, in percent |
+| `--max-tests` | 40 | Limit on test functions, checked by the gate; a parametrized test counts once |
 | `--max-turns` | 40 | Limit on model calls, which caps cost |
 | `--out` | `caseforge-out` | Output folder |
 
-Output: `test_<module>_caseforge.py`, `TEST_CASES.md`, `report.html` and `run.json`. Your source files are never changed. Exit codes suit CI: 0 passed, 1 gaps remain, 2 could not run.
+Output: `test_<module>_caseforge.py`, `TEST_CASES.md`, `report.html` and `run.json`. Your source files are never changed. Exit codes suit CI: 0 passed, 1 gaps or open reviews remain, 2 could not run.
 
 ### Free and private: a local model with Ollama
 
@@ -57,7 +59,7 @@ Needs Ollama 0.14 or newer and a model that supports tools. Use the name shown b
 caseforge generate shop/pricing.py --requirements requirements.md --ollama qwen3.5:9b
 ```
 
-Set the context length to 32768 first, in the Ollama app's settings or with `OLLAMA_CONTEXT_LENGTH=32768`. The default on most laptops is 4096, which is too small, so CaseForge stops with a message instead of giving bad results. Small models are slower and miss more than Claude; the quality gate shows what is still open.
+Set the context length to 32768 first, in the Ollama app's settings or with `OLLAMA_CONTEXT_LENGTH=32768`. The default on most laptops is 4096, which is too small, so CaseForge stops with a message instead of giving bad results. Small models are slower and miss more than Claude; the quality gate shows what is still open. If the connection to Ollama drops, for example because the app updates itself, CaseForge waits for it and asks again.
 
 ## Security
 
@@ -76,6 +78,7 @@ With Claude, your source code is sent to the Claude API. With Ollama it stays on
 ## Limits
 
 - One Python module per run, unit tests only.
+- The check against the requirements needs a requirements file and public functions that take and return plain values. It relies on the model reading the requirements correctly. Small models often do not, so confirm reported bugs and open reviews yourself.
 - At most 80 mutants per run, sampled evenly.
 - AI output varies between runs. Review the tests before you merge them.
 

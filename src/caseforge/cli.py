@@ -16,7 +16,7 @@ def percent(value: str) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Exit code: 0 = quality gate passed, 1 = gaps remain, 2 = could not run."""
+    """Exit code: 0 = quality gate passed, 1 = gaps or open reviews remain, 2 = could not run."""
     parser = argparse.ArgumentParser(prog="caseforge", description="AI agent that writes and proves test cases")
     commands = parser.add_subparsers(dest="command", required=True)
     gen = commands.add_parser("generate", help="generate tests for a Python module with Claude")
@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     gen.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
     gen.add_argument("--min-coverage", type=percent, default=90)
     gen.add_argument("--min-mutation", type=percent, default=80)
+    gen.add_argument("--max-tests", type=int, default=40, help="upper limit on test functions")
     gen.add_argument("--max-turns", type=int, default=40, help="upper limit on model calls, which caps cost")
     dem = commands.add_parser("demo", help="run the whole pipeline on a sample; scripted model, no API key")
     for command in (gen, dem):
@@ -43,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
                 result, label = agent.run(ws, demo.scripted_model()), "scripted demo (no AI call)"
             else:
                 ws = Workspace(args.root or args.target.parent, args.target, args.requirements, Path(tmp),
-                               args.min_coverage, args.min_mutation)
+                               args.min_coverage, args.min_mutation, args.max_tests)
                 model = agent.ollama(args.ollama) if args.ollama else agent.claude(args.model, args.effort)
                 result, label = agent.run(ws, model, args.max_turns), args.ollama or args.model
             report.write(ws, result, label, args.out)
@@ -53,6 +54,10 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"\n{result.status.upper()}: {len(ws.cases)} test cases, {len(ws.bugs)} bugs found, "
           f"{result.input_tokens + result.output_tokens} tokens. Report: {args.out / 'report.html'}")
+    if ws.requirements:
+        print(f"Requirements check: {ws.check_summary()}.")
+    for item in result.review:
+        print(f"Review: {item}")
     if result.status.startswith("API error"):
         return 2
     return 0 if result.passed else 1

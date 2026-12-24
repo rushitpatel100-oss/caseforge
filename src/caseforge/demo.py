@@ -76,6 +76,7 @@ def test_shipping_is_judged_after_the_coupon():
 '''
 XFAIL = '@pytest.mark.xfail(strict=True, reason="BUG REQ-3: no discount at exactly $100.00")\n'
 BUG_TEST = "test_discount_applies_at_exactly_100_dollars"
+BUG_CODE = XFAIL + f"def {BUG_TEST}():\n    assert order_total([(10000, 1)]) == 9000\n"
 
 
 def _case(n: int, req: str, title: str, technique: str, priority: str, steps: str, expected: str, test: str) -> dict:
@@ -115,12 +116,37 @@ FULL_PLAN = [
 BUG = {"requirement": "REQ-3", "summary": "No discount at exactly $100.00: the code uses > instead of >=",
        "expected": "$90.00", "actual": "$100.00", "test_name": BUG_TEST}
 
+
+
+def _example(req: str, call: str, working: str, expected: str, outcome: str = "returns", limit: str = "") -> dict:
+    return {"requirement": req, "call": call, "working": working, "outcome": outcome, "expected": expected,
+            "limit": limit}
+
+
+AT_LIMIT = _example("REQ-3", "order_total([(10000, 1)])", "10000 is $100.00, so 10% off: 9000. Free shipping.", "9000",
+                    limit="100.00")
+EXPECTATIONS = [
+    _example("REQ-1", "order_total([(1000, 2), (4000, 1)])", "2000 + 4000 = 6000. Free shipping.", "6000"),
+    _example("REQ-2", "order_total([(60, 1)])", "1 is allowed. 60 + 799 shipping = 859.", "859", limit="1"),
+    _example("REQ-2", "order_total([(60, 99)])", "99 is allowed. 60 * 99 = 5940. Free shipping.", "5940", limit="99"),
+    _example("REQ-2", "order_total([(60, 100)])", "100 is above 99", "ValueError", "raises"),
+    _example("REQ-3", "order_total([(9999, 1)])", "Below $100.00, no discount. Free shipping.", "9999"),
+    AT_LIMIT,
+    _example("REQ-4", "order_total([(500, 1)], 'SAVE5')", "500 - 500 = 0. Shipping 799.", "799", limit="0.00"),
+    _example("REQ-4", "order_total([(300, 1)], 'SAVE5')", "300 - 500 is below 0, so 0. Shipping 799.", "799"),
+    _example("REQ-5", "order_total([(5000, 1)])", "Exactly $50.00, so free shipping.", "5000", limit="50.00"),
+]
+
 SCRIPT: list[str | list[tuple[str, dict]]] = [
+    [("record_expectations", {"examples": EXPECTATIONS})],
+    [("record_expectations", {"examples": [AT_LIMIT]})],
     [("plan_test_cases", {"cases": FIRST_PLAN}), ("write_tests", {"code": HAPPY_PATH}), ("run_test_suite", {})],
     "The happy paths pass. Handing over to the quality gate.",
-    [("plan_test_cases", {"cases": FULL_PLAN}), ("write_tests", {"code": FULL_SUITE.format(marker="")}),
+    [("plan_test_cases", {"cases": FULL_PLAN}), 
+     ("edit_tests", {"code": FULL_SUITE.format(marker=""),
+                     "remove": "test_large_order_gets_ten_percent_off, test_coupon_takes_five_dollars_off"}),
      ("run_test_suite", {})],
-    [("report_bugs", {"bugs": [BUG]}), ("write_tests", {"code": FULL_SUITE.format(marker=XFAIL)}),
+    [("report_bugs", {"bugs": [BUG]}), ("edit_tests", {"code": BUG_CODE}),
      ("run_test_suite", {}), ("run_mutation_test", {})],
     "Every requirement is covered. One bug found: REQ-3 fails at exactly $100.00.",
 ]

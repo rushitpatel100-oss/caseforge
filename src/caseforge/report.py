@@ -23,6 +23,10 @@ td:first-child{white-space:nowrap}summary{cursor:pointer;padding:.3rem 0}
 """
 
 
+VERDICTS = {"agrees": "matches", "conflict": "differs", "withdrawn": "withdrawn: first answer was wrong",
+            "unresolved": "unclear: two different answers", "unusable": "the call could not be judged"}
+
+
 def table(headers: list[str], rows: list[list[str]]) -> str:
     head = "".join(f"<th scope=col>{escape(h)}</th>" for h in headers)
     body = "".join("<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in row) + "</tr>" for row in rows)
@@ -42,12 +46,23 @@ def html(ws: Workspace, result: Result, label: str) -> str:
         f"{escape(result.status)}</strong> after {result.turns} turns and {result.gate_checks} gate checks.</p>",
         "<div class=tiles>" + "".join(f"<div><b>{v}</b>{n}</div>" for v, n in tiles) + "</div>",
     ]
+    if result.review:
+        parts.append("<h2>Needs your review</h2><p>The model's answer from the requirements differs from the code, and "
+                     "no reported bug settles it. Either one may be wrong.</p>"
+                     + "".join(f"<pre>{escape(r)}</pre>" for r in result.review))
     if result.gaps:
         parts.append("<h2>Open gaps</h2>" + "".join(f"<pre>{escape(g)}</pre>" for g in result.gaps))
     if ws.bugs:
         parts.append("<h2>Bugs found</h2>" + table(
             ["Requirement", "Summary", "Expected", "Actual", "Test"],
             [[b.requirement, b.summary, b.expected, b.actual, b.test_name] for b in ws.bugs.values()]))
+    if ws.requirements:
+        parts.append(f"<h2>Checked against the requirements</h2><p>{escape(ws.check_summary())}. Results were worked "
+                     "out before the model saw the code.</p>")
+        if ws.checked:
+            parts.append(table(["Requirement", "Call", "Required", "The code", "Verdict", "Working"],
+                               [[c.example.requirement, c.example.call, f"{c.example.outcome} {c.example.expected}",
+                                 c.actual, VERDICTS[c.verdict], c.example.working] for c in ws.checked]))
     parts.append("<h2>How the suite improved</h2>" + table(
         ["Version", "Tests", "Failed", "Branch coverage", "Mutation score"],
         [[i, h["tests"], h["failed"], f"{h['coverage']:.1f}%",
@@ -82,7 +97,9 @@ def markdown(ws: Workspace) -> str:
 def write(ws: Workspace, result: Result, label: str, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     raw = {"model": label, "module": ws.module, **asdict(result), "history": ws.history,
-           "cases": [c.model_dump() for c in ws.cases.values()], "bugs": [b.model_dump() for b in ws.bugs.values()]}
+           "cases": [c.model_dump() for c in ws.cases.values()],
+           "requirements_check": [asdict(c) | {"example": c.example.model_dump()} for c in ws.checked],
+           "bugs": [b.model_dump() for b in ws.bugs.values()]}
     for name, text in {"report.html": html(ws, result, label), "TEST_CASES.md": markdown(ws),
                        "run.json": json.dumps(raw, indent=2)}.items():
         (out / name).write_text(text, encoding="utf-8")
