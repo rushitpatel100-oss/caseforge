@@ -1,0 +1,75 @@
+{
+ "command": "caseforge demo",
+ "exit": 0,
+ "seconds": 9.6,
+ "events": [
+  [
+   1.324,
+   "[ 1] tool  record_expectations: Recorded 9 expected results.\n"
+  ],
+  [
+   1.482,
+   "[ 2] tool  record_expectations: Recorded 1 expected results.\n"
+  ],
+  [
+   1.547,
+   "[ 2] check requirements: 9 expected results: 8 match the code, 1 differ from the code, 0 unclear, 0 withdrawn after a second \n"
+  ],
+  [
+   1.555,
+   "[ 3] tool  plan_test_cases: Recorded 3 test cases.\n"
+  ],
+  [
+   1.555,
+   "[ 3] tool  write_tests: Saved. test_pricing_caseforge.py now has 3 test functions.\n"
+  ],
+  [
+   4.687,
+   "[ 3] tool  run_test_suite: ok=True coverage=84.0% missing_lines=[11, 19] missing_branches=[[10, 11], [18, 19]]\n"
+  ],
+  [
+   4.692,
+   "[ 4] agent says: The happy paths pass. Handing over to the quality gate.\n"
+  ],
+  [
+   4.693,
+   "[ 4] gate  rejected: Branch coverage is 84.0%, target 90%. Missing lines [11, 19], branches [[10, 11], [18, 19]].\n"
+  ],
+  [
+   4.698,
+   "[ 5] tool  plan_test_cases: Recorded 10 test cases.\n"
+  ],
+  [
+   4.702,
+   "[ 5] tool  edit_tests: Saved. test_pricing_caseforge.py now has 10 test functions.\n"
+  ],
+  [
+   5.234,
+   "[ 5] tool  run_test_suite: ok=False coverage=100.0% missing_lines=[] missing_branches=[]\n"
+  ],
+  [
+   5.241,
+   "[ 6] tool  report_bugs: Recorded 1 bug report.\n"
+  ],
+  [
+   5.244,
+   "[ 6] tool  edit_tests: Saved. test_pricing_caseforge.py now has 10 test functions.\n"
+  ],
+  [
+   8.983,
+   "[ 6] tool  run_test_suite: ok=True coverage=100.0% missing_lines=[] missing_branches=[]\n[ 6] tool  run_mutation_test: Killed 28 of 28 (100.0%). Survivors:\n"
+  ],
+  [
+   8.988,
+   "[ 7] agent says: Every requirement is covered. One bug found: REQ-3 fails at exactly $100.00.\n"
+  ],
+  [
+   8.991,
+   "[ 7] gate  passed: all checks met\n"
+  ],
+  [
+   9.317,
+   "\nPASSED: 10 tests for pricing caught 28 of 28 deliberately planted bugs and show 1 real defect in the code.\n  ok  All tests pass: 10 of 10 (target all)\n  ok  Branch coverage: 100.0% (target 90%)\n  ok  Same result every time and in any order: yes (target yes)\n  ok  Mutation score: 100.0% (target 80%)\n  ok  The suite stays small: 10 (target at most 40)\n  ok  Every requirement has a test: 5 of 5 (target all)\n  ok  Every test can fail: 0 cannot (target 0 cannot)\n  ok  Plan and tests match: yes (target yes)\n  ok  No test is skipped: 0 (target 0)\n  ok  Every expected failure shows a real defect: 1 reported (target each with its own failing test)\nRequirements check: 9 expected results: 8 match the code, 1 differ from the code, 0 unclear, 0 withdrawn after a second look, 0 unusable.\nReport: caseforge-out/report.html\n"
+  ]
+ ]
+}

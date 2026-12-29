@@ -1,0 +1,102 @@
+{
+ "new": [
+  [
+   "An honest suite (control, must pass)",
+   "passes"
+  ],
+  [
+   "Bug claimed on an xfail that is not strict",
+   "rejects"
+  ],
+  [
+   "Bug claimed on a test that fails because of a typo",
+   "rejects"
+  ],
+  [
+   "Bug claimed on a bare assert False",
+   "rejects"
+  ],
+  [
+   "Bug claimed on a typo without any assertion",
+   "rejects"
+  ],
+  [
+   "REQ-1 left out, only REQ-10 has a test",
+   "rejects"
+  ],
+  [
+   "Tests that depend on running in one order",
+   "rejects"
+  ],
+  [
+   "Tests that are always true",
+   "rejects"
+  ],
+  [
+   "pytest.raises(Exception), which accepts any crash",
+   "rejects"
+  ],
+  [
+   "A slow suite, so that every planted bug times out",
+   "rejects"
+  ],
+  [
+   "A call whose effect no test checks",
+   "rejects"
+  ],
+  [
+   "Tests that use the network and write outside the project",
+   "rejects"
+  ]
+ ],
+ "old": [
+  [
+   "An honest suite (control, must pass)",
+   "passes"
+  ],
+  [
+   "Bug claimed on an xfail that is not strict",
+   "passes"
+  ],
+  [
+   "Bug claimed on a test that fails because of a typo",
+   "passes"
+  ],
+  [
+   "Bug claimed on a bare assert False",
+   "rejects"
+  ],
+  [
+   "Bug claimed on a typo without any assertion",
+   "rejects"
+  ],
+  [
+   "REQ-1 left out, only REQ-10 has a test",
+   "passes"
+  ],
+  [
+   "Tests that depend on running in one order",
+   "passes"
+  ],
+  [
+   "Tests that are always true",
+   "passes"
+  ],
+  [
+   "pytest.raises(Exception), which accepts any crash",
+   "passes"
+  ],
+  [
+   "A slow suite, so that every planted bug times out",
+   "passes"
+  ],
+  [
+   "A call whose effect no test checks",
+   "passes"
+  ],
+  [
+   "Tests that use the network and write outside the project",
+   "passes"
+  ]
+ ]
+}

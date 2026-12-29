@@ -1,0 +1,246 @@
+[
+ {
+  "line": 3,
+  "before": "'SAVE5'",
+  "after": "'SAVE5XX'",
+  "status": "killed",
+  "killed_by": [
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 3,
+  "before": "500",
+  "after": "501",
+  "status": "killed",
+  "killed_by": [
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 8,
+  "before": "0",
+  "after": "1",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 10,
+  "before": "quantity < 1 or quantity > 99",
+  "after": "quantity < 1 and quantity > 99",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 10,
+  "before": "quantity < 1",
+  "after": "quantity <= 1",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 10,
+  "before": "1",
+  "after": "2",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 10,
+  "before": "quantity > 99",
+  "after": "quantity >= 99",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 10,
+  "before": "99",
+  "after": "100",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 11,
+  "before": "raise ValueError('quantity must be between 1 and 99')",
+  "after": "pass",
+  "status": "not covered",
+  "killed_by": []
+ },
+ {
+  "line": 12,
+  "before": "subtotal += price * quantity",
+  "after": "subtotal -= price * quantity",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 12,
+  "before": "price * quantity",
+  "after": "price + quantity",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 14,
+  "before": "subtotal > 10000",
+  "after": "subtotal >= 10000",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 14,
+  "before": "10000",
+  "after": "10001",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 15,
+  "before": "subtotal -= subtotal // 10",
+  "after": "subtotal += subtotal // 10",
+  "status": "killed",
+  "killed_by": [
+   "test_large_order_gets_ten_percent_off"
+  ]
+ },
+ {
+  "line": 15,
+  "before": "subtotal // 10",
+  "after": "subtotal * 10",
+  "status": "killed",
+  "killed_by": [
+   "test_large_order_gets_ten_percent_off"
+  ]
+ },
+ {
+  "line": 15,
+  "before": "10",
+  "after": "11",
+  "status": "killed",
+  "killed_by": [
+   "test_large_order_gets_ten_percent_off"
+  ]
+ },
+ {
+  "line": 17,
+  "before": "coupon is not None",
+  "after": "coupon is None",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 18,
+  "before": "coupon not in COUPONS",
+  "after": "coupon in COUPONS",
+  "status": "killed",
+  "killed_by": [
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 19,
+  "before": "raise ValueError('unknown coupon')",
+  "after": "pass",
+  "status": "not covered",
+  "killed_by": []
+ },
+ {
+  "line": 20,
+  "before": "max(0, subtotal - COUPONS[coupon])",
+  "after": "min(0, subtotal - COUPONS[coupon])",
+  "status": "killed",
+  "killed_by": [
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 20,
+  "before": "0",
+  "after": "1",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 20,
+  "before": "subtotal - COUPONS[coupon]",
+  "after": "subtotal + COUPONS[coupon]",
+  "status": "killed",
+  "killed_by": [
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 22,
+  "before": "subtotal >= 5000",
+  "after": "subtotal > 5000",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 22,
+  "before": "5000",
+  "after": "5001",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 22,
+  "before": "0",
+  "after": "1",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 22,
+  "before": "799",
+  "after": "800",
+  "status": "survived",
+  "killed_by": []
+ },
+ {
+  "line": 23,
+  "before": "return subtotal + shipping",
+  "after": "return None",
+  "status": "killed",
+  "killed_by": [
+   "test_sums_price_times_quantity",
+   "test_large_order_gets_ten_percent_off",
+   "test_coupon_takes_five_dollars_off"
+  ]
+ },
+ {
+  "line": 23,
+  "before": "subtotal + shipping",
+  "after": "subtotal - shipping",
+  "status": "survived",
+  "killed_by": []
+ }
+]

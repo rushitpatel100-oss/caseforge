@@ -69,7 +69,8 @@ def claude(model: str, effort: str) -> Model:
         except TypeError as e:  # the SDK raises this when it finds no credentials
             if "authentication" not in str(e):
                 raise
-            raise anthropic.AnthropicError("no credentials. Set ANTHROPIC_API_KEY or run `ant auth login`.") from e
+            raise anthropic.AnthropicError("no credentials. Set ANTHROPIC_API_KEY or run `ant auth login`, or use "
+                                           "a free local model with --ollama.") from e
 
     return call
 
@@ -232,7 +233,9 @@ def run(ws: Workspace, model: Model, max_turns: int = 40, max_gate_checks: int =
         """A separate conversation without the code. Its history never reaches the main one."""
         store: dict[str, oracle.Example] = {}
         messages, tools = [{"role": "user", "content": prompt}], [ws.expectation_tool(store, need_all)]
+        stuck = 0
         for _ in range(min(BLIND_TURNS, max_turns - result.turns)):
+            known = len(store)
             stop = turn(messages, tools)
             if stop == "max_tokens":
                 messages.append({"role": "user", "content": "Your last reply was cut off at the length limit, so none "
@@ -241,6 +244,9 @@ def run(ws: Workspace, model: Model, max_turns: int = 40, max_gate_checks: int =
             if stop != "tool_use":
                 break
             if not messages[-1]["content"][-1]["is_error"]:
+                break
+            stuck = stuck + 1 if len(store) == known else 0
+            if stuck == 2:  # small models repeat themselves; asking again would only cost time
                 break
         return store
 

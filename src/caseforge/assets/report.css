@@ -23,6 +23,7 @@ background:var(--surface);border-bottom:1px solid var(--line)}
 #brand{display:flex;gap:.7rem;align-items:baseline;font-weight:650}#brand span{font-weight:400;color:var(--soft)}
 #origin{margin-left:auto;font-size:.88rem;padding:.2rem .7rem;border-radius:99px;background:var(--sunk);color:var(--soft)}
 .scripted #origin{background:var(--warn-wash);color:var(--warn)}.live #origin{background:var(--s1-wash);color:var(--accent)}
+main:focus{outline:none}/* only focused by script, after a page change */
 #nav{padding:1.25rem .75rem;position:sticky;top:0;align-self:start}
 #nav a{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;padding:.48rem .75rem;border-radius:6px;color:var(--soft);text-decoration:none}
 #nav a:hover{background:var(--sunk);color:var(--ink)}
@@ -31,6 +32,7 @@ background:var(--surface);border-bottom:1px solid var(--line)}
 main{padding:2rem clamp(1rem,3vw,2.75rem) 5rem;max-width:82rem;outline:0}
 section>*+*{margin-top:1.5rem}section[hidden]{display:none}
 .lead{color:var(--soft);max-width:68ch}.soft{color:var(--soft)}.small{font-size:.88rem}.nowrap{white-space:nowrap}
+a.line{display:block}
 .stack>*+*{margin-top:.75rem}.row{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.25rem 1.4rem}
 .panel>h2{font-size:1.1rem;letter-spacing:0}.panel>*+*{margin-top:.9rem}

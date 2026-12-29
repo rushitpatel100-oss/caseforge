@@ -13,7 +13,7 @@ from .workspace import Workspace
 SCHEMA = 2
 
 
-def _version() -> str:
+def installed_version() -> str:
     try:
         return version("caseforge")
     except PackageNotFoundError:
@@ -71,7 +71,7 @@ def build(ws: Workspace, result: Result, model: str, mode: str) -> dict:
     """`mode` is scripted (a demo), live (an AI model chose every step) or check (existing tests, no AI)."""
     run, mutation = ws.last_run, ws.last_mutation
     return {
-        "schema": SCHEMA, "caseforge": _version(), "created": datetime.now(UTC).isoformat(timespec="seconds"),
+        "schema": SCHEMA, "caseforge": installed_version(), "created": datetime.now(UTC).isoformat(timespec="seconds"),
         "python": platform.python_version(), "platform": sys.platform, "mode": mode, "model": model,
         "module": ws.module, "target": ws.target, "test_files": ws.test_files,
         "options": {"min_coverage": ws.min_coverage, "min_mutation": ws.min_mutation, "max_tests": ws.max_tests,

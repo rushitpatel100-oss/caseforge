@@ -124,3 +124,19 @@ def test_a_report_can_be_built_again_from_its_data(tmp_path, demo_data, capsys):
     (tmp_path / "old.json").write_text('{"model": "x"}')
     assert main(["report", str(tmp_path / "old.json")]) == 2
     assert "Run it again" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("args, message", [
+    (["generate", "missing.py"], "it does not exist"), (["generate", "notes.md"], "is not a Python file"),
+    (["report", "notes.md"], "is not a run.json")])
+def test_wrong_paths_get_a_clear_message(tmp_path, monkeypatch, capsys, args, message):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "notes.md").write_text("notes")
+    assert cli.main(args) == 2
+    assert message in capsys.readouterr().err
+
+
+def test_version(capsys):
+    with pytest.raises(SystemExit) as done:
+        cli.main(["--version"])
+    assert done.value.code == 0 and capsys.readouterr().out.startswith("caseforge 0.")

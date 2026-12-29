@@ -29,6 +29,14 @@ def test_a_mismatch_needs_two_equal_blind_answers(ws, second, verdict):
     assert [c.verdict for c in ws.checked if c.example.call == "order_total([(10000, 1)])"] == [verdict]
 
 
+def test_a_model_that_repeats_itself_in_the_blind_step_is_stopped(ws):
+    """Seen with a 4B model: it sent the same results again and again and never the missing ones."""
+    same = [("record_expectations", {"examples": demo.EXPECTATIONS[:1]})]
+    result = agent.run(ws, demo.scripted_model([same, same, same, "Done."]), max_gate_checks=1, log=lambda _: None)
+    assert [t["name"] for t in result.trace].count("record_expectations") == 3
+    assert [c.verdict for c in ws.checked] == ["agrees"]
+
+
 @pytest.mark.parametrize("tests", ["", "def test_a(): assert missing", "import missing"])
 def test_a_failed_run_still_shows_confirmed_differences(ws, tests):
     first = [*demo.EXPECTATIONS[1:], demo.EXPECTATIONS[0] | {"expected": "1"}]

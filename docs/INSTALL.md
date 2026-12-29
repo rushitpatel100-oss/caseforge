@@ -46,7 +46,7 @@ caseforge generate shop/pricing.py --root . --requirements requirements.md
 | Cost | Per token | Free |
 | Your code | Sent to the Claude API | Stays on your machine |
 | Setup | `ANTHROPIC_API_KEY`, or `ant auth login` | Ollama 0.14 or newer, and a model that supports tools |
-| Quality | Better | Small models misread requirements more often |
+| Results | Not measured for this version, because runs cost money | See the [live runs](EVIDENCE.md#live-runs-with-a-model) |
 | Speed | Minutes | Minutes with a graphics card, hours on a laptop processor |
 
 For Ollama, raise the context length first. The usual default of 4096 is too small. Use the slider in the Ollama app's settings, or start the server with:

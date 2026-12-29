@@ -82,7 +82,10 @@ def write(data: dict, out: Path) -> None:
 
 
 def load(path: Path) -> dict:
-    data = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        data = None
     if not isinstance(data, dict) or data.get("schema") != 2:
         raise ValueError(f"{path} is not a run.json of this CaseForge version. Run it again to get one")
     return data

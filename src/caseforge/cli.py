@@ -56,6 +56,7 @@ def settings(folder: Path) -> dict:
 
 def parser(defaults: dict) -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="caseforge", description="AI agent that writes and proves test cases")
+    top.add_argument("--version", action="version", version=f"%(prog)s {record.installed_version()}")
     commands = top.add_subparsers(dest="command", required=True)
     gen = commands.add_parser("generate", help="generate tests for a Python module with an AI model")
     chk = commands.add_parser("check", help="put existing tests through the same quality gate; no AI, no API key")
@@ -139,7 +140,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"caseforge: {e}", file=sys.stderr)
         return 2
 
-    print(f"\n{data['status'].upper()}: {report.verdict(data)}")
+    name, colon, detail = data["status"].partition(":")
+    print(f"\n{name.upper()}{colon}{detail}: {report.verdict(data)}")
     for item in data["gate"]:
         print(f"  {'ok ' if item['passed'] else 'GAP'} {item['title']}: {item['measured']} (target {item['target']})")
     if data["check_summary"]:

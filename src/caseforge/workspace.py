@@ -60,7 +60,9 @@ class Workspace:
                  min_coverage: float = 90, min_mutation: float = 80, max_tests: int = 40, max_mutants: int = 80,
                  allow: tuple[str, ...] = ()):
         root, target = root.resolve(), target.resolve()
-        if not target.is_file() or target.suffix != ".py":
+        if not target.is_file():
+            raise ValueError(f"{target} is not a Python file: it does not exist")
+        if target.suffix != ".py":
             raise ValueError(f"{target} is not a Python file")
         if not target.is_relative_to(root):
             raise ValueError(f"{target} is outside the project root {root}")

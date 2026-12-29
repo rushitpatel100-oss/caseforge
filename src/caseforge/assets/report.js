@@ -234,7 +234,7 @@ function tests() {
 function mutantCard(m) {
   return h("div", { class: "panel stack" }, h("div", { class: "row" }, h("b", {}, `Line ${m.line}`), status(...MUT[m.status])),
     h("div", { class: "ba" }, h("span", { class: "was" }, m.before), h("span", { class: "now" }, m.after)),
-    h("p", { class: "small" }, m.status === "timeout" ? "The changed code never ended, so the tests did not pass." : caught(m) ? [mutation.complete ? "Caught by " : "First caught by ", m.killed_by.length ? m.killed_by.map((t, i) => [i ? ", " : "", h("a", { href: `#tests/${t}` }, t)]) : "the test file failing to load"]
+    h("p", { class: "small" }, m.status === "timeout" ? "The changed code never ended, so the tests did not pass." : caught(m) ? [mutation.complete ? "Caught by " : "First caught by ", m.killed_by.length ? m.killed_by.map((t) => h("a", { href: `#tests/${t}`, class: "line" }, t)) : "the test file failing to load"]
       : m.status === "survived" ? "All tests still pass with this bug in place. Either an assertion is missing, or the change makes no real difference." : "No test runs this line."));
 }
 function planted() {
