@@ -64,7 +64,8 @@ def parser(defaults: dict) -> argparse.ArgumentParser:
 
     gen.add_argument("--model", default="claude-opus-5-6")
     gen.add_argument("--ollama", metavar="MODEL", help="use this local Ollama model instead of Claude; no API key")
-    gen.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"])
+    gen.add_argument("--effort", default="medium", choices=["low", "medium", "high", "xhigh", "max"],
+                     help="how hard the model thinks; with --ollama, low switches thinking off, which is much faster")
     gen.add_argument("--max-tests", type=positive, default=40, help="upper limit on test functions")
     gen.add_argument("--max-turns", type=positive, default=40, help="upper limit on model calls, which caps cost")
     chk.add_argument("--tests", type=Path, nargs="+", required=True, help="test files for this module")
@@ -109,7 +110,10 @@ def execute(args: argparse.Namespace, scratch: Path) -> dict:
                    getattr(args, "max_tests", 40), args.max_mutants, tuple(args.allow))
     if args.command == "check":
         return record.build(ws, check(ws, args), "none", "check")
-    model = agent.ollama(args.ollama) if args.ollama else agent.claude(args.model, args.effort)
+    if args.ollama:
+        model = agent.ollama(args.ollama, think=args.effort != "low")
+    else:
+        model = agent.claude(args.model, args.effort)
     result = agent.run(ws, model, args.max_turns)
     return record.build(ws, result, f"{args.ollama} (Ollama)" if args.ollama else args.model, "live")
 

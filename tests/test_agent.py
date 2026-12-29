@@ -121,6 +121,21 @@ def test_ollama_over_http(ws, api):
     assert not {"fallbacks", "output_config", "cache_control"} & set(api.requests[0])
 
 
+def test_thinking_can_be_switched_off_for_ollama(ws, api):
+    for think in (True, False):
+        agent.ollama("qwen:9b", api.url, think=think)([{"role": "user", "content": "x"}], [])
+    assert [r.get("thinking") for r in api.requests] == [None, {"type": "disabled"}]
+
+
+@pytest.mark.parametrize("host, url", [
+    ("", "http://localhost:11434"), ("0.0.0.0", "http://localhost:11434"),  # noqa: S104
+    (":9000", "http://localhost:9000"),
+    ("10.0.0.5:11434", "http://10.0.0.5:11434"), ("https://ai.example.com/", "https://ai.example.com:443")])
+def test_ollama_is_found_through_its_own_variable(monkeypatch, host, url):
+    monkeypatch.setenv("OLLAMA_HOST", host)
+    assert agent.ollama_url() == url
+
+
 def test_lost_connection_to_ollama_is_retried(ws, api):
     model = agent.ollama("qwen:9b", api.url, pause=0)
     api.drops = 2

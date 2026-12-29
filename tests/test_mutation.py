@@ -1,4 +1,5 @@
 import ast
+import sys
 
 import pytest
 
@@ -31,6 +32,41 @@ def test_mutants_plant_one_bug_each_and_leave_the_source_alone():
 ])
 def test_what_is_changed(body, expected):
     assert shown(f"def f(a, b):\n    {body}\n") == expected
+
+
+@pytest.mark.parametrize("body, operator", [
+    ("a < b", "comparison"), ("a + b", "arithmetic"), ("a += b", "arithmetic"), ("a and b", "logic"),
+    ("not a", "logic"),
+    ("a[1]", "constant"), ("a['x']", "text"), ("if a: b()", "condition"), ("return a", "result"), ("raise a", "error"),
+    ("any(a)", "call"), ("a.strip()", "call")])
+def test_the_kind_of_change_is_named(body, operator):
+    assert [m.operator for m in mutants(f"def f(a, b):\n    {body}\n")] == [operator]
+
+
+@pytest.mark.parametrize("before, after", [
+    ("min(a)", "max(a)"), ("max(a)", "min(a)"), ("any(a)", "all(a)"), ("all(a)", "any(a)"), ("sorted(a)", "list(a)"),
+    *((f"a.{name}()", "a") for name in ("strip", "lstrip", "rstrip", "lower", "upper", "casefold", "title", "copy"))])
+def test_calls_that_are_swapped_or_dropped(before, after):
+    assert shown(before) == [f"{before} -> {after}"]
+    assert shown("a.strip('x')") == ["'x' -> 'xXX'"]  # with an argument it is more than a clean-up
+
+
+@pytest.mark.parametrize("name", [
+    "print", "log.debug", "log.info", "log.warning", "log.error", "log.exception", "log.critical", "log.log",
+    "log.warn"])
+def test_the_wording_of_messages_is_not_changed(name):
+    assert shown(f"{name}('text')") == []
+
+
+@pytest.mark.parametrize("length, cut", [(90, False), (91, True)])
+def test_long_code_is_shortened(length, cut):
+    text = mutants(f"x = {'a' * (length - 4)} + b")[0].before
+    assert len(text) <= 90 and text.endswith("...") == cut
+
+
+@pytest.mark.skipif(sys.version_info < (3, 13), reason="new syntax")
+def test_type_parameters_are_left_alone():
+    assert shown("def f[T = 1](a): pass") == []
 
 
 def test_annotations_exports_and_the_main_block_are_left_alone():

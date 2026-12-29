@@ -1,6 +1,7 @@
 """The agent loop: the model picks the next action, we run it, and the quality gate decides when it is done."""
 
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -73,8 +74,19 @@ def claude(model: str, effort: str) -> Model:
     return call
 
 
-def ollama(model: str, url: str = "http://localhost:11434", min_context: int = 16_000, pause: float = 5) -> Model:
+def ollama_url() -> str:
+    """Where Ollama listens, from the variable that Ollama itself uses. A server's 0.0.0.0 is reached as localhost."""
+    host = os.environ.get("OLLAMA_HOST", "").strip().rstrip("/") or "localhost"
+    scheme, _, rest = host.rpartition("://")
+    name, colon, port = rest.partition(":")
+    port = port if colon else {"http": "80", "https": "443"}.get(scheme, "11434")
+    return f"{scheme or 'http'}://{'localhost' if name in ('', '0.0.0.0') else name}:{port}"  # noqa: S104
+
+
+def ollama(model: str, url: str = "", min_context: int = 16_000, pause: float = 5, think: bool = True) -> Model:
     """A local model. Ollama speaks the same Messages API, minus caching, effort levels and fallbacks."""
+    url = url or ollama_url()
+
     def ask(path: str, body: dict | None = None) -> dict:
         data = json.dumps(body).encode() if body else None
         request = urllib.request.Request(url + path, data, {"Content-Type": "application/json"})  # noqa: S310
@@ -94,6 +106,7 @@ def ollama(model: str, url: str = "http://localhost:11434", min_context: int = 1
                              "Ollama app's settings, or set OLLAMA_CONTEXT_LENGTH=32768 and restart Ollama.")
 
     check()
+    extra = {} if think else {"thinking": {"type": "disabled"}}
     # Local models can need many minutes per reply, so a slow reply is never retried. A lost connection is.
     client = anthropic.Anthropic(base_url=url, api_key="ollama", timeout=3600, max_retries=0)
 
@@ -101,7 +114,7 @@ def ollama(model: str, url: str = "http://localhost:11434", min_context: int = 1
         for attempt in range(RECONNECTS + 1):
             try:
                 return client.beta.messages.create(
-                    model=model, max_tokens=8_000, system=SYSTEM, messages=messages, tools=tools)
+                    model=model, max_tokens=8_000, system=SYSTEM, messages=messages, tools=tools, **extra)
             except anthropic.APITimeoutError:
                 raise
             except anthropic.APIConnectionError:  # for example, the Ollama app updated itself and restarted

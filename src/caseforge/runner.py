@@ -22,8 +22,19 @@ INSIDE = Path(__file__).parent / "inside"
 # Generated tests are untrusted code: they get no API keys or other variables from our environment.
 SAFE_ENV = ("PATH", "LANG", "SYSTEMROOT", "SYSTEMDRIVE", "COMSPEC", "PATHEXT", "WINDIR", "VIRTUAL_ENV", "TZ")
 WORKERS = os.cpu_count() or 2
-MEMORY = 4 * 1024**3  # per test process; a mutant can turn a loop into one that fills the memory
 RANK = ["passed", "xfailed", "skipped", "failed"]
+
+
+def _memory() -> int:
+    """Bytes per test process, so that all workers together leave room: a mutant can make a loop fill the memory."""
+    try:
+        total = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (AttributeError, ValueError, OSError):  # not Unix
+        return 0
+    return max(1024**3, min(4 * 1024**3, total // (WORKERS + 2)))
+
+
+MEMORY = _memory()
 
 
 @dataclass

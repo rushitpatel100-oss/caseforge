@@ -92,7 +92,7 @@ def test_a_test_cannot_fake_success_by_ending_the_process(ws):
 
 @pytest.mark.skipif(os.uname().sysname != "Linux" if hasattr(os, "uname") else True, reason="limit is Linux only")
 def test_memory_is_limited(ws):
-    run = attempt(ws, "bytearray(5 * 1024 ** 3)")
+    run = attempt(ws, "bytearray(9 * 1024 ** 3)")
     assert not run.ok and "MemoryError" in run.output
 
 
