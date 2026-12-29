@@ -78,10 +78,25 @@ The first measurement of `mutation.py` was 55%. The misses showed real gaps, and
 
 ## Live runs with a model
 
-A run of this version with a small local model is in progress and will be added here, whatever its result.
+One complete run of this version, on 29 December 2026, with the smallest model that seemed worth trying: `qwen3.5:4b` through Ollama, on a processor without a graphics card, with `--effort low --max-turns 20`. **It did not produce usable tests, and the gate rejected it.**
+
+| | |
+|---|---|
+| Result | Turn limit reached, gate not met |
+| Tests at the end | 35 written, none could run: one had the wrong number of parameters, which stops the whole file |
+| Expected results worked out before seeing the code | 32: 6 match the code, 2 differ, 20 unclear, 4 withdrawn |
+| The real defect in the sample (REQ-3) | Not found |
+| False alarms | 2 differences shown "for review". Both are the model's mistake: it took the price for the quantity. Neither was reported as a confirmed defect |
+| Cost | 20 model calls, 163,579 tokens, 79 minutes |
+
+What this shows: a model this small cannot do the job on this sample, and CaseForge says so instead of handing over tests that do nothing. What it does not show: that CaseForge works well with a capable model.
+
+The files are in [`evidence/live-qwen3.5-4b`](evidence/live-qwen3.5-4b): the report, the raw data, the terminal output and the tests as the model left them. The run used commit `4543ad4`; later commits changed the report, messages and two checks, not the steps of the agent.
+
+Two earlier attempts on the same day were stopped by hand. `qwen3.5:9b` was too slow on this machine. In the first attempt with `qwen3.5:4b` the model kept sending the same expected results, so CaseForge now ends that step when nothing new arrives twice in a row.
 
 ## What is not known
 
-- **How well Claude does with this version.** Runs with Claude cost money and were not made for this release. The connection is tested against a local server that speaks the same protocol.
+- **How well a capable model does with this version.** Runs with Claude cost money and were not made for this release, and the machine used here was too slow for larger local models. The connection is tested against a local server that speaks the same protocol.
 - **How it does on larger projects.** The largest module here is semver's `version.py`. No application with a database, a server or many dependencies was tried.
 - **Whether teams find more bugs with it.** Section 5 of the [design guide](GUIDE.md) says how to measure that on your own code.

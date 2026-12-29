@@ -115,7 +115,7 @@ The [design guide](docs/GUIDE.md) explains each step and why it is there.
 - The link from a test to its requirement is the model's statement (or an ID in your test). CaseForge checks that it exists, not that it is meaningful.
 - Some planted bugs change nothing a test could see, so 100% is not always possible. That is why the default target is 80%.
 - At most 80 planted bugs per measurement by default, sampled evenly over the file.
-- Results differ between AI runs.
+- Results differ between AI runs, and small local models can fail: in the [recorded live run](docs/EVIDENCE.md#live-runs-with-a-model), a 4B model did not get past the gate.
 - The guard around test runs stops accidents, not attackers. For code you do not trust, use the [container](docs/USAGE.md#code-you-do-not-trust).
 
 ## Documentation
