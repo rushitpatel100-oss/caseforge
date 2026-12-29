@@ -139,15 +139,16 @@ def judge(wanted: list[dict], known: dict) -> dict:
                 continue
             model = model or WhisperModel("small.en", compute_type="int8", cpu_threads=3)
             audio, rate = sf.read(file, dtype="float32")
+            step = rate // 20
+            level = np.sqrt((audio[:len(audio) // step * step].reshape(-1, step) ** 2).mean(1))
+            if (lead := int(np.argmax(level > 0.028)) * step - rate // 6) > rate // 10:  # breath
+                audio = audio[lead:]
+                audio[:rate // 25] *= np.linspace(0, 1, rate // 25)
+                sf.write(file, audio, rate)
             small = resample_poly(audio, 2, 3).astype("float32")
             found = list(model.transcribe(small, beam_size=3, word_timestamps=True)[0])
             heard = " ".join(s.text for s in found).strip()
             spoken = [[float(w.start), float(w.end), w.word] for s in found for w in s.words]
-            if (lead := spoken[0][0] - 0.12) > 0.15:  # a breath before the first word
-                audio = audio[int(lead * rate):]
-                audio[:rate // 25] *= np.linspace(0, 1, rate // 25)
-                sf.write(file, audio, rate)
-                spoken = [[max(0.0, a - lead), b - lead, w] for a, b, w in spoken]
             known[file.stem] = {"heard": heard, "right": words(heard) == words(line["say"]), "spoken": spoken,
                                 "seconds": round(len(audio) / rate, 2), "pitch": round(pitch(audio, rate))}
     return known

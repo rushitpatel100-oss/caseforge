@@ -86,7 +86,7 @@ function attack({ says, S, E, D, world, rig, look, sound, sparks, hud, short, ac
     if (verdict) { const k = go(t, M.hit + 0.2, 0.45, back) * (1 - go(t, from + 0.35, 0.3, clamp)); verdict.scale.setScalar(Math.max(0.001, k * 0.62)); verdict.position.set(pos.x + 0.3, pos.y - 1.35, 1.1); verdict.rotation.y = 0.4; }
     const hits = mutants.filter((m) => m.caught && t >= m.hit).length, lost = mutants.filter((m) => !m.caught && t >= m.hit).length;
     if (miss && t > miss - 0.1) { n1.textContent = lost; n1.style.color = "#ff7a6a"; n2.textContent = "went straight through"; } else { n1.textContent = final ? `${hits}/28` : hits; n1.style.color = final ? "#7df0bd" : "#fff"; n2.textContent = "planted bugs caught"; }
-    const tw = miss ? Math.min(1, Math.abs(t - miss + 0.1) / 0.25) : 1; tally.style.opacity = go(t, from - 0.2, 0.4) * (1 - go(t, E - 0.35, 0.3, clamp)) * tw; tally.style.transform = `scale(${1 + 0.05 * go(t, sum, 0.3) * Math.exp(-(t - sum) * 3)})`; tag.style.opacity = span(t, from, E - 0.1, 0.5); look.fog = 0.017;
+    const tw = miss ? Math.min(1, Math.abs(t - miss + 0.1) / 0.25) : 1; const calm = one ? from + 0.9 : from - 0.2; tally.style.opacity = go(t, calm, 0.4) * (1 - go(t, E - 0.35, 0.3, clamp)) * tw; tally.style.transform = `scale(${1 + 0.05 * go(t, sum, 0.3) * Math.exp(-(t - sum) * 3)})`; tag.style.opacity = span(t, calm + 0.2, E - 0.1, 0.5); look.fog = 0.017;
     look.fade = Math.max(1 - go(t, S, 0.3, clamp), 0); if (final) look.bloom = 0.6;
   };
 }

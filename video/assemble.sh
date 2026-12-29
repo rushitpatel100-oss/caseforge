@@ -12,7 +12,7 @@ for film in "$@"; do
   value() { python3 -c "import json,sys; print(json.loads(sys.argv[1])[sys.argv[2]])" "$measured" "$1"; }
   ffmpeg -y -loglevel error -f concat -i "build/$film.txt" -i "build/$film.wav" -i "build/$film.srt" \
     -map 0:v -map 1:a -map 2:s \
-    -c:v libx264 -preset slow -crf 18 -profile:v high -level 4.0 -maxrate 18M -bufsize 24M -pix_fmt yuv420p \
+    -c:v libx264 -preset slow -crf 21 -aq-mode 3 -profile:v high -level 4.0 -maxrate 14M -bufsize 20M -pix_fmt yuv420p \
     -color_primaries bt709 -color_trc bt709 -colorspace bt709 -r 30 \
     -af "loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=$(value input_i):measured_TP=$(value input_tp):measured_LRA=$(value input_lra):measured_thresh=$(value input_thresh):offset=$(value target_offset):linear=true" \
     -ar 48000 -c:a aac -b:a 256k -c:s mov_text -metadata:s:s:0 language=eng -metadata:s:a:0 language=eng \
