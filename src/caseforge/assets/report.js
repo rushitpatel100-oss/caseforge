@@ -14,7 +14,8 @@ function h(tag, props, ...kids) {
   el.append(...kids.flat(9).filter((k) => k != null && k !== false).map((k) => (k instanceof Node ? k : String(k))));
   return el;
 }
-const pct = (n) => (n == null ? "not measured" : `${(+n).toFixed(1).replace(/\.0$/, "")}%`);
+const tenth = (n) => (n % 1 === 0.25 ? n - 0.05 : n).toFixed(1).replace(/\.0$/, ""); // like Python, which writes 91.25 as 91.2
+const pct = (n) => (n == null ? "not measured" : `${tenth(+n)}%`);
 const plural = (n, one, many) => `${n.toLocaleString("en")} ${n === 1 ? one : many || one + "s"}`;
 const time = (s) => (s < 1 ? `${Math.round(s * 1000)} ms` : s < 90 ? `${s.toFixed(1)} s` : s < 5400 ? `${(s / 60).toFixed(1)} min` : `${(s / 3600).toFixed(1)} h`);
 const ids = (t) => t.match(/\b[A-Z][A-Z0-9]*-\d+\b/g) || [];
@@ -76,6 +77,7 @@ function filterBar(fields, apply) {
     const input = options ? h("select", { id, onchange: run }, options.map((o) => h("option", { value: Array.isArray(o) ? o[0] : o }, Array.isArray(o) ? o[1] : o)))
       : h("input", { id, type: "search", oninput: run, size: 18 });
     inputs[key] = input;
+    if (options && options.length < 3 && options[0]?.[0] === "") return null; // "All" and one value: nothing to filter
     return h("div", {}, h("label", { for: id }, label), input);
   }), count);
   bar.set = (key, value) => { inputs[key].value = value; run(); };
@@ -164,7 +166,9 @@ function overview() {
     h("div", { class: "cols" },
       h("div", { class: "panel" }, h("h2", {}, "Quality gate"), h("p", { class: "soft small" }, "Every line is measured by plain code. All must be met."), gateList()),
       h("div", { class: "stack" },
-        D.history.length > 0 && h("div", { class: "panel" }, h("h2", {}, D.history.length > 1 ? "How the tests improved" : "Measured quality"), h("p", { class: "soft small" }, "Coverage: how much of the code the tests run. Mutation score: how many deliberately planted bugs they catch."), progressChart(), D.history.length > 1 && h("a", { href: "#iterations" }, "Compare versions")),
+        D.history.length === 1 && missed.length > 0 && h("div", { class: "panel" }, h("h2", {}, "What the tests missed"), h("p", { class: "soft small" }, `${plural(missed.length, "planted bug")} went unnoticed. Each is a missing assertion, or a change that makes no real difference.`),
+          missedTable(missed.slice(0, 6)), h("a", { href: "#mutants" }, missed.length > 6 ? `See all ${missed.length} in the code` : "See them in the code")),
+        D.history.length > 1 && h("div", { class: "panel" }, h("h2", {}, "How the tests improved"), h("p", { class: "soft small" }, "Coverage: how much of the code the tests run. Mutation score: how many deliberately planted bugs they catch."), progressChart(), h("a", { href: "#iterations" }, "Compare versions")),
         D.requirements.length > 0 && h("div", { class: "panel" }, h("h2", {}, "Requirements"), h("p", { class: "soft small" }, `${linked} of ${D.requirements.length} have at least one test.`),
           h("ul", { class: "reqs" }, D.requirements.map((r) => h("li", {}, h("a", { href: `#requirements/${r.id}` }, h("b", { class: "id" }, r.id), h("span", {}, r.text), status(...REQ[r.status])))))))),
   ];
@@ -217,7 +221,7 @@ function tests() {
     const shown = rows.filter((c) => (!f.req || ids(c.requirement).includes(f.req)) && (!f.technique || c.technique === f.technique) && (!f.result || c.result === f.result)
       && `${c.id} ${c.title} ${c.test_name} ${c.steps}`.toLowerCase().includes(f.text.toLowerCase())).sort(order[f.sort]);
     list.replaceChildren(...shown.map((c) => h("details", { class: "item", id: `tests/${c.test_name}`, style: "--grid:4rem 1fr 9rem 10rem 9.5rem" },
-      h("summary", {}, h("b", { class: "id" }, c.id), h("span", { class: "wide" }, c.title, " ", h("span", { class: "soft small" }, c.requirement)), h("span", { class: "soft small" }, c.technique),
+      h("summary", {}, h("b", { class: "id" }, c.id), h("span", { class: "wide" }, c.title, " ", h("span", { class: "soft small" }, c.requirement)), h("span", { class: "soft small" }, c.technique === "not recorded" ? "" : c.technique),
         h("span", { class: "soft small" }, mutation?.complete ? `catches ${plural(c.caught, "bug")}` : ""), status(...RESULT[c.result])),
       h("div", {}, (c.steps || c.expected) && h("dl", { class: "facts" }, h("dt", {}, "Steps"), h("dd", {}, c.steps || "-"), h("dt", {}, "Expected"), h("dd", {}, c.expected || "-"), h("dt", {}, "Priority"), h("dd", {}, c.priority)),
         sources[c.test_name] && codeBox(sources[c.test_name]),
@@ -237,38 +241,54 @@ function mutantCard(m) {
     h("p", { class: "small" }, m.status === "timeout" ? "The changed code never ended, so the tests did not pass." : caught(m) ? [mutation.complete ? "Caught by " : "First caught by ", m.killed_by.length ? m.killed_by.map((t) => h("a", { href: `#tests/${t}`, class: "line" }, t)) : "the test file failing to load"]
       : m.status === "survived" ? "All tests still pass with this bug in place. Either an assertion is missing, or the change makes no real difference." : "No test runs this line."));
 }
+const missed = mutation ? mutants.filter((m) => !caught(m)) : [];
+const missedTable = (list) => table(null, ["Line", "Original", "Planted bug", "Why"], list.map((m) => [String(m.line), h("code", {}, m.before), h("code", {}, m.after), MUT[m.status][1]]));
 function planted() {
   if (!mutation) return [h("h2", {}, "Planted bugs"), h("p", { class: "lead" }, D.mutation ? `Not measured, because the tests are unreliable: ${D.mutation.unstable}.` : "Not measured, because the tests did not pass.")];
-  const missed = mutants.filter((m) => !caught(m));
   const picked = h("div", { class: "picked", "aria-live": "polite" }), missing = new Set(run.missing_lines), lines = D.source.split("\n");
   let current;
   const pick = (m, dot) => { current?.removeAttribute("aria-current"); (current = dot).setAttribute("aria-current", "true"); picked.replaceChildren(mutantCard(m)); };
-  const dots = [];
-  const src = h("div", { class: "src", tabindex: 0, role: "region", "aria-label": `Source code of ${D.target}` }, h("ol", {}, lines.map((text, i) => {
+  const dots = [], long = lines.length > 150; // long files show only the lines around the dots
+  const rows = lines.map((text, i) => {
     const here = mutants.filter((m) => m.line === i + 1);
     return h("li", { class: missing.has(i + 1) ? "miss" : null }, h("span", {}, i + 1), h("span", { class: "marks" }, here.map((m) => {
       const dot = h("button", { type: "button", class: `dot ${m.status.replace("not covered", "nocover")}`, "aria-label": `Line ${m.line}: ${m.before} becomes ${m.after}. ${MUT[m.status][1]}`, "data-tip": `${m.before}\n→ ${m.after}\n${MUT[m.status][1]}`, onclick: () => pick(m, dot) });
       dots.push([m, dot]);
       return dot;
     })), h("span", {}, python(text)));
-  })));
+  });
+  const code = h("ol", {}), src = h("div", { class: "src", tabindex: 0, role: "region", "aria-label": `Source code of ${D.target}` }, code);
+  const fold = (all) => {
+    if (!long || all) return code.replaceChildren(...rows);
+    const near = new Set(dots.filter(([, dot]) => !dot.disabled).flatMap(([m]) => [-3, -2, -1, 0, 1, 2, 3].map((d) => m.line - 1 + d)));
+    const out = [];
+    for (let i = 0, from = 0; i < rows.length; i++) {
+      if (near.has(i)) { out.push(rows[i]); continue; }
+      if (!i || near.has(i - 1)) from = i;
+      if (i + 1 < rows.length && !near.has(i + 1)) continue;
+      const hidden = rows.slice(from, i + 1), item = h("li", { class: "fold" }, h("button", { type: "button", onclick: () => item.replaceWith(...hidden) }, `Show lines ${from + 1} to ${i + 1}`));
+      out.push(item);
+    }
+    code.replaceChildren(...out);
+  };
   const bar = filterBar([["status", "Show", [["", "All planted bugs"], ["caught", "Caught"], ["missed", "Missed"]]], ["operator", "Kind of bug", [["", "All"], ...[...new Set(mutants.map((m) => m.operator))].sort()]]], (f) => {
     let n = 0;
     for (const [m, dot] of dots) {
       const on = (!f.status || caught(m) === (f.status === "caught")) && (!f.operator || m.operator === f.operator);
       dot.classList.toggle("off", !on); dot.disabled = !on; n += on;
     }
+    fold();
     return `${n} of ${dots.length}`;
   });
-  bar.run();
+  long && missed.length ? bar.set("status", "missed") : bar.run();
   const first = dots.find(([m]) => !caught(m)) || dots.find(([m]) => m.operator === "comparison") || dots[0];
   if (first) pick(...first);
   return [h("h2", {}, `${mutation.killed} of ${mutation.total} planted bugs caught`),
     h("p", { class: "lead" }, "CaseForge changes the code in one small place at a time and runs the tests again. Good tests fail. Each dot is one such change; select it for details.",
       mutation.generated > mutation.total && ` ${mutation.total} of ${mutation.generated} possible changes were tried, spread evenly over the file.`),
     bar, h("div", { class: "legend" }, h("span", {}, h("i", { style: "background:var(--good);border-radius:50%" }), "Caught"), h("span", {}, h("i", { style: "border:3px solid var(--bad);border-radius:50%" }), "Missed"), missing.size > 0 && h("span", {}, h("i", { style: "background:var(--bad-wash)" }), "Line that no test runs")),
-    h("div", { class: "split" }, src, picked),
-    missed.length > 0 && h("div", { class: "stack" }, h("h3", {}, "Missed"), table(null, ["Line", "Original", "Planted bug", "Why"], missed.map((m) => [String(m.line), h("code", {}, m.before), h("code", {}, m.after), MUT[m.status][1]]))),
+    h("div", { class: "split" }, h("div", { class: "stack" }, src, long && h("button", { type: "button", class: "act whole", onclick: () => fold(true) }, `Show all ${lines.length} lines`)), picked),
+    missed.length > 0 && h("div", { class: "stack" }, h("h3", {}, "Missed"), missedTable(missed)),
     mutation.complete && Object.keys(byTest).length > 0 && matrix()];
 }
 function matrix() {

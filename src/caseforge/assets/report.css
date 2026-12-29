@@ -88,6 +88,9 @@ pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
 .src .dot[aria-current]{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
 .src .miss{background:var(--bad-wash)}.src .bugline{box-shadow:inset 4px 0 var(--bad)}
 .src .off{opacity:.18}
+.src .fold{display:block}
+.src .fold button{width:100%;text-align:left;padding:.3rem 1rem .3rem 4.2rem;border:0;background:var(--page);color:var(--accent);font:inherit;cursor:pointer}
+.whole{justify-self:start;align-self:start}
 .picked a{overflow-wrap:anywhere}
 .ba{display:grid;gap:2px;font-family:var(--mono);font-size:.86rem}
 .ba span{padding:.15rem .6rem;border-radius:4px;overflow-wrap:anywhere}

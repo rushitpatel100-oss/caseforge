@@ -84,3 +84,34 @@ def test_unusual_runs_are_shown_without_errors(browser, tmp_path, demo_data, cha
     for link in page.locator("#nav a").all():
         link.click()
     assert page.problems == [] and page.locator("main img, main b img").count() == 0
+
+
+def test_a_long_file_is_folded_around_the_missed_bugs(browser, tmp_path, demo_data):
+    data = copy.deepcopy(demo_data)
+    data["source"] += "\n" * 300 + "last = 1\n"
+    data["mutation"]["mutants"][0]["status"] = "survived"
+    data["mutation"]["mutants"][0]["killed_by"] = []
+    data["mutation"]["score"] = 91.25  # Python prints this as 91.2
+    data["history"] = [data["history"][-1] | {"mutation": 91.25}]
+    page = show(browser, tmp_path, data)
+    assert "What the tests missed" in page.locator("main > section:visible").inner_text()
+    page.goto(page.url.split("#")[0] + "#mutants")
+    view, lines = page.locator("main > section:visible"), page.locator(".src li:not(.fold)")
+    assert lines.count() <= 7 and view.locator(".dot.survived").is_visible()
+    view.locator(".fold button").last.click()
+    assert "last = 1" in view.locator(".src").inner_text()
+    view.get_by_label("Show", exact=True).select_option("")
+    assert 7 < lines.count() < 60 and "28 of 28" in view.locator("output").inner_text()
+    view.get_by_role("button", name="Show all").click()
+    assert lines.count() == len(data["source"].split("\n"))
+    assert page.evaluate("[pct(91.25), pct(91.35), pct(100), pct(56.52)]") == ["91.2%", "91.3%", "100%", "56.5%"]
+    assert page.problems == []
+
+
+def test_filters_with_nothing_to_choose_are_left_out(browser, tmp_path, demo_data):
+    data = copy.deepcopy(demo_data)
+    data["requirements"], data["cases"] = [], [c | {"technique": "not recorded"} for c in data["cases"]]
+    page = show(browser, tmp_path, data, "tests")
+    labels = page.locator("section:visible .filters label").all_inner_texts()
+    assert "Search" in labels and "Requirement" not in labels and "Technique" not in labels
+    assert "not recorded" not in page.locator("section:visible summary").first.inner_text()
