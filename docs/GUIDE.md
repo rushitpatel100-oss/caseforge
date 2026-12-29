@@ -6,7 +6,7 @@ A single prompt returns text once. An agent works in a loop: the model picks an 
 
 ```mermaid
 flowchart LR
-    I[Source and requirements] --> M[Claude picks the next action]
+    I[Source and requirements] --> M[The model picks the next action]
     M -->|tool call| T[Tools: plan, write, run, mutate, report bug]
     T -->|result| M
     M -->|says it is done| G{Quality gate}
@@ -17,7 +17,7 @@ flowchart LR
 | Part of an agent | Here | File |
 |---|---|---|
 | Goal and role | System prompt and task | `agent.py` |
-| Reasoning | Claude | `agent.py` |
+| Reasoning | Claude, or a local model through Ollama | `agent.py` |
 | Actions | Eight narrow tools, plus one for the blind step | `workspace.py` |
 | Expected results | Requirements only, compared with the code | `oracle.py` |
 | Planted bugs | Small changes to the syntax tree of the code | `mutation.py` |
@@ -35,7 +35,7 @@ flowchart LR
 3. **Write.** The plan becomes a pytest module.
 4. **Run.** Failures and uncovered branches return to the model. It then sends only the tests that change, not the whole file.
 5. **Judge failures.** Is the test wrong, or the code? A real defect becomes a bug report and a strict `xfail` test, which fails loudly once someone fixes the bug.
-6. **Mutate.** CaseForge plants one small bug at a time: a changed comparison, number, text, condition, result, error or call. Survivors show which assertions are weak. Only tests that reach the changed line are run.
+6. **Mutate.** CaseForge plants one small bug at a time: a changed comparison, number, text, condition, result, error or call. Survivors show which assertions are weak. A bug in a line that no test runs counts as missed right away. For every other one the tests run again.
 7. **Gate.** Our code repeats the measurements and decides. It also runs the tests in reverse order and once more in a fresh copy, because a mutation score means nothing if the tests fail by themselves. Mismatches with the expected results are not gaps, because the model may be the one that is wrong. A bug report settles one if its test passes on a copy of the code that gives the expected result. The rest are left for a person, and the run ends as "needs review". If the gate is not met, the report still lists the differences that two blind answers agree on.
 
 ## 3. Design decisions

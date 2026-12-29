@@ -40,4 +40,6 @@
 
 **"timed out" at "All tests pass".** One run of the tests may take 60 seconds. Raise the limit with `--timeout 300`.
 
+**"No test is skipped" fails.** A skipped test proves nothing, so the gate does not accept one. If a test cannot run on this machine, such as one for another system or an optional package, leave its file out of `--tests`.
+
 **`check` is slow.** Each planted bug runs the tests again. Lower `--max-mutants`, or pass only the test files for this module.
