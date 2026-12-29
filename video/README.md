@@ -1,6 +1,6 @@
 # The demo video
 
-`video/out` holds the finished files:
+The scripts that make the demo video. The finished files are not part of the repository; the steps below write them to `video/out`:
 
 | File | |
 |---|---|

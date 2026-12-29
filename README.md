@@ -6,8 +6,6 @@ CaseForge writes pytest tests for a Python module with an AI model, and then mak
 
 ![The report of the demo run: the gate passed, 28 of 28 planted bugs were caught and one real defect was found](docs/images/report-overview.png)
 
-**[Watch the video (3:41)](video/out/caseforge-demo.mp4)** or the [short version (46 s)](video/out/caseforge-promo.mp4). Both use recordings of real runs, with subtitles.
-
 ## What is different from asking a chatbot for tests
 
 Ask a chatbot for tests and you usually get tests that agree with your code. If the code has a bug, the tests protect the bug.
@@ -128,7 +126,6 @@ The [design guide](docs/GUIDE.md) explains each step and why it is there.
 | [Design guide](docs/GUIDE.md) | How the agent works and why |
 | [Evidence](docs/EVIDENCE.md) | Measurements, live runs, known weaknesses |
 | [Changelog](CHANGELOG.md) | What changed |
-| [Video](video/README.md) | How the demo video is made |
 
 ## Development
 
