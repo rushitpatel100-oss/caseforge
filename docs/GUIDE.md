@@ -6,7 +6,7 @@ A single prompt returns text once. An agent works in a loop: the model picks an 
 
 ```mermaid
 flowchart LR
-    I[Source and requirements] --> M[Claude picks the next action]
+    I[Source and requirements] --> M[The model picks the next action]
     M -->|tool call| T[Tools: plan, write, run, mutate, report bug]
     T -->|result| M
     M -->|says it is done| G{Quality gate}
@@ -17,9 +17,13 @@ flowchart LR
 | Part of an agent | Here | File |
 |---|---|---|
 | Goal and role | System prompt and task | `agent.py` |
-| Reasoning | Claude | `agent.py` |
+| Reasoning | Claude, or a local model through Ollama | `agent.py` |
 | Actions | Eight narrow tools, plus one for the blind step | `workspace.py` |
 | Expected results | Requirements only, compared with the code | `oracle.py` |
+| Planted bugs | Small changes to the syntax tree of the code | `mutation.py` |
+| Rules for tests | Always true, any error accepted, no check at all | `lint.py` |
+| Safety net | A guard inside every process that runs tests | `inside/_caseforge_guard.py` |
+| Evidence | Everything measured, as data, then as a page | `record.py`, `report.py` |
 | Memory | The message history, plus the recorded plan and bugs | `agent.py`, `workspace.py` |
 | Feedback | Test results, coverage, mutants | `runner.py` |
 | Stop condition | Quality gate, turn limit | `workspace.py`, `agent.py` |
@@ -31,14 +35,20 @@ flowchart LR
 3. **Write.** The plan becomes a pytest module.
 4. **Run.** Failures and uncovered branches return to the model. It then sends only the tests that change, not the whole file.
 5. **Judge failures.** Is the test wrong, or the code? A real defect becomes a bug report and a strict `xfail` test, which fails loudly once someone fixes the bug.
-6. **Mutate.** Surviving mutants show which assertions are weak.
-7. **Gate.** Our code repeats the measurements and decides. Mismatches with the expected results are not gaps, because the model may be the one that is wrong. A bug report settles one if its test passes on a copy of the code that gives the expected result. The rest are left for a person, and the run ends as "needs review". If the gate is not met, the report still lists the differences that two blind answers agree on.
+6. **Mutate.** CaseForge plants one small bug at a time: a changed comparison, number, text, condition, result, error or call. Survivors show which assertions are weak. A bug in a line that no test runs counts as missed right away. For every other one the tests run again.
+7. **Gate.** Our code repeats the measurements and decides. It also runs the tests in reverse order and once more in a fresh copy, because a mutation score means nothing if the tests fail by themselves. Mismatches with the expected results are not gaps, because the model may be the one that is wrong. A bug report settles one if its test passes on a copy of the code that gives the expected result. The rest are left for a person, and the run ends as "needs review". If the gate is not met, the report still lists the differences that two blind answers agree on.
 
 ## 3. Design decisions
 
 **A gate in code, not a second AI reviewer.** Coverage and mutation results are facts. They cost no tokens and cannot be talked round.
 
-**Mutation testing, because coverage alone misleads.** A test without assertions can reach 100% coverage and catch nothing. In the demo the first suite has 84% coverage but misses 10 of 23 planted bugs.
+**Mutation testing, because coverage alone misleads.** A test without assertions can reach 100% coverage and catch nothing. In the demo the first suite has 84% coverage but misses 12 of 28 planted bugs.
+
+**A bug report must be proven too.** A model can call its own mistake a bug in the code and mark the test as an expected failure. So the mark must be strict, the test must fail inside an assertion or in the code under test, and the test must pass once the code gives the required result. CaseForge makes a copy that does, for that one call, and runs the test there.
+
+**A guard, and honesty about it.** Generated tests call real code with invented arguments. A guard refuses the network, other programs and writing outside the copy. It is a Python audit hook, which hostile code can get around, so the documentation points to the container for code you do not trust.
+
+**The same gate without AI.** `caseforge check` runs the gate on tests that people wrote. It costs nothing, fits in CI, and makes the numbers of generated and hand-written tests comparable.
 
 **Requirements before code.** A model that sees the code tends to confirm what the code does, bugs included, even when told not to. So the first step hides the code instead of relying on the prompt.
 
@@ -50,7 +60,7 @@ flowchart LR
 
 **One agent, not several.** Planner, writer and reviewer agents would pass the same context around and cost more. Split them only when one agent measurably falls short.
 
-**A loop written by hand.** The SDK has a tool runner. Here the loop is about 50 lines, because the gate and the trace belong inside it.
+**A loop written by hand.** The SDK has a tool runner. Here the loop is written out, because the gate and the trace belong inside it.
 
 ## 4. QA activities it automates
 

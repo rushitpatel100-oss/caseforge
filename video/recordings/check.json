@@ -1,0 +1,11 @@
+{
+ "command": "caseforge check pricing.py --tests test_pricing.py",
+ "exit": 0,
+ "seconds": 5.18,
+ "events": [
+  [
+   4.883,
+   "\nPASSED: 10 tests for pricing caught 28 of 28 deliberately planted bugs and 1 possible defect.\n  ok  All tests pass: 10 of 10 (target all)\n  ok  Branch coverage: 100.0% (target 90%)\n  ok  Same result every time and in any order: yes (target yes)\n  ok  Mutation score: 100.0% (target 80%)\n  ok  Every test can fail: 0 cannot (target 0 cannot)\n  ok  No test is skipped: 0 (target 0)\n  ok  Every expected failure shows a real defect: 1 reported (target each with its own failing test)\nReport: caseforge-out/report.html\n"
+  ]
+ ]
+}

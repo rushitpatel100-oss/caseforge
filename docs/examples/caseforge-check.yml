@@ -1,0 +1,23 @@
+# Copy to .github/workflows/ and change the two paths. Needs no API key.
+name: Test quality
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  caseforge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .  # your own project
+      - run: pip install git+https://github.com/rushitpatel100-oss/caseforge
+      - run: caseforge check shop/pricing.py --tests tests/test_pricing_caseforge.py
+      - run: cat caseforge-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: caseforge-report  # contains your source code
+          path: caseforge-out

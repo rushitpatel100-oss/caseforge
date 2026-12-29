@@ -6,3 +6,5 @@ __pycache__/
 caseforge-out/
 dist/
 .env
+video/build/
+video/out/

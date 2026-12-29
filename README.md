@@ -1,95 +1,141 @@
 # CaseForge
 
-An AI agent that designs test cases for a Python module, writes them as pytest code, runs them, and keeps improving them until an independent quality gate says they are good enough.
+[![CI](https://github.com/rushitpatel100-oss/caseforge/actions/workflows/ci.yml/badge.svg)](https://github.com/rushitpatel100-oss/caseforge/actions/workflows/ci.yml)
 
-![Report from the demo run](docs/report.png)
+CaseForge writes pytest tests for a Python module with an AI model, and then makes those tests prove that they can catch bugs. The AI does not decide when the work is good enough. Plain code measures that.
 
-## Why it is different from "ask a chatbot for tests"
+![The report of the demo run: the gate passed, 28 of 28 planted bugs were caught and one real defect was found](docs/images/report-overview.png)
 
-- **It checks its own work.** The agent runs its tests and reads the failures and coverage.
-- **It proves the tests can catch bugs.** Mutation testing plants small bugs in the code. A test suite that misses them is sent back.
-- **The model does not decide when it is done.** Plain Python code measures the result and rejects skipped tests, tests that check nothing, uncovered requirements and unexplained failures.
-- **It works out the right answers before it sees the code.** Expected results come from the requirements alone. Where the code disagrees, either a reported bug proves it or the run ends as "needs review" instead of "passed". A run that fails still shows the confirmed differences.
-- **It reports bugs instead of hiding them.** When code breaks a requirement, the correct test stays and a bug is filed.
+## What is different from asking a chatbot for tests
 
-## Try it (no API key)
+Ask a chatbot for tests and you usually get tests that agree with your code. If the code has a bug, the tests protect the bug.
+
+| | Asking a chatbot | CaseForge |
+|---|---|---|
+| Where expected results come from | Often the code itself | The requirements, worked out **before the model sees the code**, and a second time from zero where the code disagrees |
+| Do the tests run? | You find out | Every version is run, forwards, backwards and again |
+| Would they notice a bug? | Unknown | Small bugs are planted in the code. Tests that miss too many are sent back |
+| Who says it is done? | The model | A quality gate in ordinary Python, which the model cannot argue with |
+| When code and requirement disagree | The test is often bent to fit the code | The correct test stays, and a defect with steps to reproduce is filed |
+| What you get | Text | Tests, test cases, traceability, defects and a report with the evidence |
+
+## See it in one minute, without an API key
 
 Needs Python 3.11 or newer.
 
 ```bash
+git clone https://github.com/rushitpatel100-oss/caseforge
+cd caseforge
+python -m venv .venv
+. .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e .
 caseforge demo
 ```
 
-Open `caseforge-out/report.html`. In the demo **the model's replies are scripted**, so it is free and repeatable. Everything else is real: the loop, tools, test runs, coverage, mutation testing and gate.
+Open `caseforge-out/report.html`. In the demo **the model's replies are scripted**, so it is free and gives the same result every time. Everything else is real: the loop, the test runs, coverage, the planted bugs and the gate.
 
-| Suite version in the demo | Tests | Branch coverage | Mutation score |
-|---|---|---|---|
-| 1, happy paths only (gate rejects it) | 3 | 84.0% | 56.5% |
-| 3, final (gate accepts it) | 10 | 100% | 100% |
+What happens in the demo:
 
-It also exposes the bug planted in the sample: no discount at exactly $100.00. These figures show how the pipeline works. They do not measure how well an AI model performs.
+1. A conversation that sees only the requirements works out 9 results. The code disagrees with one. A second conversation, not told why it is asked, works that one out again and gets the same answer.
+2. The model writes 3 tests. All pass, with 84% branch coverage, but they catch only 16 of 28 planted bugs. The gate sends them back.
+3. The model writes 10 tests. One fails: an order of exactly $100.00 gets no discount, although REQ-3 says "$100.00 or more".
+4. The model keeps that test, marks it as a known defect and files a bug. CaseForge confirms the defect: the test passes on a copy of the code that gives the required result.
+5. The gate measures again: 100% coverage, 28 of 28 planted bugs caught, all 5 requirements tested. It accepts.
+
+These figures show how the pipeline works on a small sample. They say nothing about how well an AI model performs. For that, see the [live runs](docs/EVIDENCE.md#live-runs-with-a-model).
 
 ## Use it on your code
 
+With Claude (paid; your code is sent to the Claude API):
+
 ```bash
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+export ANTHROPIC_API_KEY=...
 caseforge generate shop/pricing.py --root . --requirements requirements.md
 ```
 
-Install your project's own dependencies in the same environment. Requirements are optional. Give them IDs such as `REQ-1` to get traceability.
-
-| Option | Default | Meaning |
-|---|---|---|
-| `--model` | `claude-opus-5-6` | Any current Claude model. `claude-haiku-5-5` is much cheaper. |
-| `--ollama` | off | Use this local Ollama model instead of Claude |
-| `--effort` | `medium` | How hard the model thinks |
-| `--min-coverage` / `--min-mutation` | 90 / 80 | Quality gate targets, in percent |
-| `--max-tests` | 40 | Limit on test functions, checked by the gate; a parametrized test counts once |
-| `--max-turns` | 40 | Limit on model calls, which caps cost |
-| `--out` | `caseforge-out` | Output folder |
-
-Output: `test_<module>_caseforge.py`, `TEST_CASES.md`, `report.html` and `run.json`. Your source files are never changed. Exit codes suit CI: 0 passed, 1 gaps or open reviews remain, 2 could not run.
-
-### Free and private: a local model with Ollama
-
-Needs Ollama 0.14 or newer and a model that supports tools. Use the name shown by `ollama list`:
+With a local model through [Ollama](https://ollama.com) (free; your code stays on your machine):
 
 ```bash
-caseforge generate shop/pricing.py --requirements requirements.md --ollama qwen3.5:9b
+caseforge generate shop/pricing.py --root . --requirements requirements.md --ollama qwen3.5:9b
 ```
 
-Set the context length to 32768 first, in the Ollama app's settings or with `OLLAMA_CONTEXT_LENGTH=32768`. The default on most laptops is 4096, which is too small, so CaseForge stops with a message instead of giving bad results. Small models are slower and miss more than Claude; the quality gate shows what is still open. If the connection to Ollama drops, for example because the app updates itself, CaseForge waits for it and asks again.
-
-## Security
-
-The agent has no shell. It can only read a copy of your project (hidden files such as `.env` are left out) and write one test file. Tests run in a separate process with a time limit and without your API key in the environment.
-
-That process is **not a full sandbox**: generated tests are code and run with your user's rights. For code you do not trust, use the container:
+Without any AI, to measure tests you already have:
 
 ```bash
-docker build -t caseforge .
-mkdir -p caseforge-out
-docker run --rm -e ANTHROPIC_API_KEY -v "$PWD:/work:ro" -v "$PWD/caseforge-out:/tmp/out" caseforge generate shop/pricing.py --root . --out /tmp/out
+caseforge check shop/pricing.py --tests tests/test_pricing.py
 ```
 
-With Claude, your source code is sent to the Claude API. With Ollama it stays on your machine. Claude Opus 5.6 requires 30-day data retention.
+`check` answers one question: would these tests notice a bug? It fits in CI, costs nothing and gives the same report.
+
+Your source files are never changed. The results go to `caseforge-out`:
+
+| File | Content |
+|---|---|
+| `report.html` | The whole run in one file you can open anywhere: gate, versions, defects, traceability, planted bugs, tests, agent steps |
+| `test_<module>_caseforge.py` | The tests |
+| `TEST_CASES.md` | The test cases in words |
+| `summary.md` | A short summary for a pull request or CI page |
+| `run.json` | All the data behind the report |
+
+The report and `run.json` contain your source code. Share them as you would share the code.
+
+## How it works
+
+```mermaid
+flowchart LR
+    R[Requirements] --> B[Blind conversation<br/>never sees the code]
+    B --> E[Expected results]
+    E --> C{Same as<br/>the code?}
+    S[Source code] --> C
+    C -->|no| B2[Second blind conversation<br/>works it out again]
+    B2 --> D[Possible defect]
+    C -->|yes| A
+    D --> A[Agent writes<br/>and edits tests]
+    A --> M[Run tests<br/>measure coverage<br/>plant bugs]
+    M --> A
+    M --> G{Quality gate<br/>plain code}
+    G -->|gaps| A
+    G -->|met| O[Tests, defects, report]
+```
+
+The [design guide](docs/GUIDE.md) explains each step and why it is there.
+
+## How far can you trust the gate?
+
+[`tools/gate_probes.py`](tools/gate_probes.py) tries to cheat it in 11 ways, for example with tests that are always true, an invented bug or a suite so slow that every planted bug times out. Version 0.1.0 let 9 of the 11 through. This version rejects all 11 and still accepts the honest suite. CI repeats this on every push. [Evidence](docs/EVIDENCE.md) has the details and how to repeat them, and what `caseforge check` measured on three published libraries (toolz, iniconfig and semver).
 
 ## Limits
 
+- **An early version (0.2), not proven in production.** Use it as a careful assistant whose work you review.
 - One Python module per run, unit tests only.
-- The check against the requirements needs a requirements file and public functions that take and return plain values. It relies on the model reading the requirements correctly. Small models often do not, so confirm reported bugs and open reviews yourself.
-- At most 80 mutants per run, sampled evenly.
-- AI output varies between runs. Review the tests before you merge them.
+- The check against the requirements needs public functions that take and return plain values: numbers, text, lists, dates, decimals.
+- It relies on the model reading the requirements correctly. Two blind answers can be wrong in the same way. Confirm reported defects yourself.
+- The link from a test to its requirement is the model's statement (or an ID in your test). CaseForge checks that it exists, not that it is meaningful.
+- Some planted bugs change nothing a test could see, so 100% is not always possible. That is why the default target is 80%.
+- At most 80 planted bugs per measurement by default, sampled evenly over the file.
+- Results differ between AI runs, and small local models can fail: in the [recorded live run](docs/EVIDENCE.md#live-runs-with-a-model), a 4B model did not get past the gate.
+- The guard around test runs stops accidents, not attackers. For code you do not trust, use the [container](docs/USAGE.md#code-you-do-not-trust).
+
+## Documentation
+
+| | |
+|---|---|
+| [Installation](docs/INSTALL.md) | Linux, Windows, macOS, Docker, and what is verified where |
+| [Usage](docs/USAGE.md) | Commands, settings, CI, reading the report, security |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Messages you may see and what to do |
+| [Design guide](docs/GUIDE.md) | How the agent works and why |
+| [Evidence](docs/EVIDENCE.md) | Measurements, live runs, known weaknesses |
+| [Changelog](CHANGELOG.md) | What changed |
 
 ## Development
 
 ```bash
-pip install -e . ruff
-ruff check . && pytest
+pip install -e . ruff pytest-xdist
+ruff check .
+pytest -n auto
 ```
 
-[docs/GUIDE.md](docs/GUIDE.md) explains the agent design step by step.
+The tests that open the report in a browser are skipped unless Playwright is installed: `pip install playwright && playwright install chromium`.
 
 ## License
 

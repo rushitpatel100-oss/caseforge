@@ -4,29 +4,7 @@ import ast
 import re
 import textwrap
 
-Function = (ast.FunctionDef, ast.AsyncFunctionDef)
-
-
-def count_tests(code: str) -> int:
-    return sum(isinstance(n, Function) and n.name.startswith("test") for n in ast.walk(ast.parse(code)))
-
-
-def without_checks(code: str) -> list[str]:
-    """Tests that cannot fail on a wrong result: no assert, no pytest.raises, and no helper that has one."""
-    functions = [n for n in ast.walk(ast.parse(code)) if isinstance(n, Function)]
-    checking: set[str] = set()
-
-    def checks(node: ast.AST) -> bool:
-        if isinstance(node, ast.Assert):
-            return not isinstance(node.test, ast.Constant)  # assert True checks nothing
-        if not isinstance(node, ast.Call):
-            return False
-        name = ast.unparse(node.func).split(".")[-1]
-        return name in checking or name in ("raises", "warns", "fail") or name.startswith("assert")
-
-    while found := {f.name for f in functions if any(map(checks, ast.walk(f)))} - checking:
-        checking |= found  # again, for helpers that call helpers
-    return [f.name for f in functions if f.name.startswith("test") and f.name not in checking]
+from .lint import Function
 
 
 def _span(node: ast.stmt) -> tuple[int, int]:

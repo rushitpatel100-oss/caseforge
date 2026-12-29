@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Title pictures: thumbnail.html#demo or #promo</title>
+<link rel="stylesheet" href="studio.css">
+<div id="stage"><div id="backdrop" style="opacity:1"></div><div id="scene"></div></div>
+<script type="module">
+import { h, box, logo, python, icon } from "./lib.js";
+const first = await (await fetch("../recordings/first.json")).json(), root = document.getElementById("scene");
+const caught = first.filter((m) => m.status === "killed").length;
+await Promise.all([document.fonts.load("700 20px Inter"), document.fonts.load("500 20px 'JetBrains Mono'")]);
+root.append(h("div", { class: "abs", css: "left:100px;top:84px;display:flex;align-items:center;gap:26px;font:750 64px Inter;letter-spacing:-.03em" }, h("span", { html: logo(84), css: "display:grid" }), "CaseForge"));
+const dots = (size, gap) => h("div", { css: `display:grid;grid-template-columns:repeat(7,${size}px);gap:${gap}px` }, first.map((m) => h("i", { class: "dot", css: `width:${size}px;height:${size}px;border-width:9px;${m.status === "killed" ? "background:var(--good);border-color:var(--good)" : "border-color:var(--bad)"}` })));
+if (location.hash === "#promo") {
+  root.append(h("div", { class: "abs", css: "left:100px;top:310px;font:750 138px/1.06 Inter;letter-spacing:-.04em", html: `All tests green.<br><span class="bad">${first.length - caught} bugs missed.</span>` }),
+    h("div", { class: "abs", css: "left:106px;top:700px;display:grid;gap:34px" }, h("div", { css: "display:flex;gap:22px;flex-wrap:wrap;width:1700px" }, first.map((m) => h("i", { class: "dot", css: `width:96px;height:96px;border-width:11px;${m.status === "killed" ? "background:var(--good);border-color:var(--good)" : "border-color:var(--bad)"}` })))));
+} else {
+  root.append(h("div", { class: "abs", css: "left:100px;top:290px;width:1000px;font:750 128px/1.06 Inter;letter-spacing:-.04em", html: 'Your tests pass.<br><span class="orange">Would they catch a bug?</span>' }),
+    h("div", { class: "card", css: box(1130, 220, 690, 640) }, h("div", { css: "padding:56px 60px;display:grid;gap:48px" }, dots(68, 15.5), h("div", { css: "font:750 92px/1 Inter;letter-spacing:-.03em" }, `${caught} of ${first.length}`, h("div", { class: "soft", css: "font:500 36px/1.4 Inter;letter-spacing:0;margin-top:14px" }, "planted bugs caught")))));
+}
+window.ready = true;
+</script>
+</html>

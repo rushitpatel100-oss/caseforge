@@ -1,107 +1,91 @@
-"""Writes the results: the tests, a test case document, an HTML report and the raw run as JSON."""
+"""Writes the results: the tests, a test case document, an HTML report, a summary for CI and the raw run as JSON."""
 
 import json
-from dataclasses import asdict
 from html import escape
+from importlib.resources import files
 from pathlib import Path
 
-from .agent import Result
-from .workspace import Workspace
-
-CSS = """
-:root{color-scheme:light dark;--line:light-dark(#d5dae1,#38404b);--soft:light-dark(#f4f6f8,#1b2027);
---good:light-dark(#116b3a,#5fd39a);--bad:light-dark(#a92419,#ff9a8f)}
-body{font:16px/1.55 system-ui,sans-serif;max-width:1040px;margin:0 auto;padding:2rem 1rem;
-background:light-dark(#fff,#12161b);color:light-dark(#1a2027,#e6eaef)}
-h1{margin:0}h2{margin-top:2.5rem;font-size:1.25rem}.good{color:var(--good)}.bad{color:var(--bad)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin:1.5rem 0}
-.tiles div{background:var(--soft);border-radius:8px;padding:.9rem 1rem}.tiles b{display:block;font-size:1.6rem}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
-th,td{text-align:left;vertical-align:top;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
-pre{background:var(--soft);padding:1rem;border-radius:8px;overflow-x:auto;font-size:.85rem;white-space:pre-wrap}
-td:first-child{white-space:nowrap}summary{cursor:pointer;padding:.3rem 0}
-"""
+ORIGIN = {"scripted": "Scripted demo: the model's replies are prepared, every measurement is real",
+          "live": "Live run: an AI model chose every step", "check": "Check of existing tests, no AI involved"}
 
 
-VERDICTS = {"agrees": "matches", "conflict": "differs", "withdrawn": "withdrawn: first answer was wrong",
-            "unresolved": "unclear: two different answers", "unusable": "the call could not be judged"}
+def verdict(data: dict) -> str:
+    """The run in one sentence, for people who do not know the terms."""
+    if not data["run"]:
+        return "No tests could be run."
+    tests, bugs = len(data["run"]["outcomes"]), len(data["bugs"])
+    start = f"{tests} test{'s' * (tests != 1)} for {data['module']}"
+    if m := data["mutation"]:
+        start += (f" caught {m['killed']} of {m['total']} deliberately planted bugs" if not m["unstable"]
+                  else " do not give the same result every time")
+    if bugs:
+        start += f" and show {bugs} real defect{'s' * (bugs != 1)} in the code" if all(
+            b["evidence"] == "confirmed" for b in data["bugs"]) else f" and {bugs} possible defect{'s' * (bugs != 1)}"
+    return start + "."
 
 
-def table(headers: list[str], rows: list[list[str]]) -> str:
-    head = "".join(f"<th scope=col>{escape(h)}</th>" for h in headers)
-    body = "".join("<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in row) + "</tr>" for row in rows)
-    return f"<div class=scroll><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+def html(data: dict) -> str:
+    assets = files("caseforge") / "assets"
+    css, js, page = ((assets / f"report.{kind}").read_text(encoding="utf-8") for kind in ("css", "js", "html"))
+    # `<` never appears in the embedded data, so no text from a run can end the script element.
+    embedded = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c").replace("\u2028", " ").replace(
+        "\u2029", " ")
+    parts = {"TITLE": escape(f"CaseForge: {data['module']}"), "VERDICT": escape(verdict(data)),
+             "STATUS": escape(data["status"]), "ORIGIN": escape(ORIGIN[data["mode"]]), "CSS": css, "JS": js,
+             "DATA": embedded}
+    before, *rest = page.split("{{")  # one pass, so that text from the run is never treated as a placeholder
+    return before + "".join(parts[name] + tail for name, _, tail in (piece.partition("}}") for piece in rest))
 
 
-def html(ws: Workspace, result: Result, label: str) -> str:
-    run, mutation = ws.last_run, ws.last_mutation
-    outcomes = run.outcomes if run else {}
-    tiles = [(f"{run.coverage:.0f}%" if run else "-", "branch coverage"),
-             (f"{mutation.score:.0f}%" if mutation else "-", "mutation score"),
-             (len(ws.cases), "test cases"), (len(ws.bugs), "bugs found"),
-             (f"{result.input_tokens + result.output_tokens:,}", "tokens used")]
-    parts = [
-        f"<h1>Test report: {escape(ws.module)}</h1>",
-        f"<p>Model: {escape(label)}. Quality gate: <strong class={'good' if result.passed else 'bad'}>"
-        f"{escape(result.status)}</strong> after {result.turns} turns and {result.gate_checks} gate checks.</p>",
-        "<div class=tiles>" + "".join(f"<div><b>{v}</b>{n}</div>" for v, n in tiles) + "</div>",
-    ]
-    if result.review:
-        parts.append("<h2>Needs your review</h2><p>The model's answer from the requirements differs from the code, and "
-                     "no reported bug settles it. Either one may be wrong.</p>"
-                     + "".join(f"<pre>{escape(r)}</pre>" for r in result.review))
-    if result.gaps:
-        parts.append("<h2>Open gaps</h2>" + "".join(f"<pre>{escape(g)}</pre>" for g in result.gaps))
-    if ws.bugs:
-        parts.append("<h2>Bugs found</h2>" + table(
-            ["Requirement", "Summary", "Expected", "Actual", "Test"],
-            [[b.requirement, b.summary, b.expected, b.actual, b.test_name] for b in ws.bugs.values()]))
-    if ws.requirements:
-        parts.append(f"<h2>Checked against the requirements</h2><p>{escape(ws.check_summary())}. Results were worked "
-                     "out before the model saw the code.</p>")
-        if ws.checked:
-            parts.append(table(["Requirement", "Call", "Required", "The code", "Verdict", "Working"],
-                               [[c.example.requirement, c.example.call, f"{c.example.outcome} {c.example.expected}",
-                                 c.actual, VERDICTS[c.verdict], c.example.working] for c in ws.checked]))
-    parts.append("<h2>How the suite improved</h2>" + table(
-        ["Version", "Tests", "Failed", "Branch coverage", "Mutation score"],
-        [[i, h["tests"], h["failed"], f"{h['coverage']:.1f}%",
-          "not measured" if h["mutation"] is None else f"{h['mutation']:.1f}%"]
-         for i, h in enumerate(ws.history, 1)]))
-    parts.append("<h2>Test cases</h2>" + table(
-        ["ID", "Requirement", "Title", "Technique", "Priority", "Steps", "Expected", "Result"],
-        [[c.id, c.requirement, c.title, c.technique, c.priority, c.steps, c.expected,
-          outcomes.get(c.test_name, "not run")] for c in ws.cases.values()]))
-    if mutation and mutation.survivors:
-        parts.append("<h2>Surviving mutants</h2><pre>" + escape("\n".join(mutation.survivors)) + "</pre>")
-    parts.append("<h2>What the agent did</h2>" + "".join(
-        f"<details><summary>{t['turn']}. {escape(t['kind'])}: {escape(t['name'])}</summary>"
-        f"<pre>{escape(t['detail'])}</pre></details>" for t in result.trace))
-    parts.append(f"<h2>Generated tests</h2><pre>{escape(ws.test_code)}</pre>")
-    return ("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width'>"
-            f"<title>Test report: {escape(ws.module)}</title><style>{CSS}</style><body>{''.join(parts)}</body></html>")
+def _row(*cells: object) -> str:
+    return "| " + " | ".join(str(c).replace("|", "\\|").replace("\n", "<br>") for c in cells) + " |"
 
 
-def markdown(ws: Workspace) -> str:
-    def row(*cells: str) -> str:
-        return "| " + " | ".join(c.replace("|", "\\|").replace("\n", "<br>") for c in cells) + " |"
-
-    lines = [f"# Test cases: {ws.module}", "",
-             row("ID", "Requirement", "Title", "Technique", "Priority", "Steps", "Expected", "Automated by"),
-             row(*["---"] * 8)]
-    lines += [row(c.id, c.requirement, c.title, c.technique, c.priority, c.steps, c.expected, f"`{c.test_name}`")
-              for c in ws.cases.values()]
+def test_cases(data: dict) -> str:
+    lines = [f"# Test cases: {data['module']}", "",
+             _row("ID", "Requirement", "Title", "Technique", "Priority", "Steps", "Expected", "Automated by"),
+             _row(*["---"] * 8)]
+    lines += [_row(c["id"], c["requirement"], c["title"], c["technique"], c["priority"], c["steps"], c["expected"],
+                   f"`{c['test_name']}`") for c in data["cases"]]
     return "\n".join(lines) + "\n"
 
 
-def write(ws: Workspace, result: Result, label: str, out: Path) -> None:
+test_cases.__test__ = False
+
+
+def summary(data: dict) -> str:
+    """Short Markdown for a pull request or a CI job page."""
+    lines = [f"## CaseForge: {data['module']} - {data['status']}", "", verdict(data), "",
+             f"_{ORIGIN[data['mode']]}. Model: {data['model']}._", "",
+             _row("Quality gate", "Measured", "Target", ""), _row(*["---"] * 4)]
+    lines += [_row(c["title"], c["measured"], c["target"], "met" if c["passed"] else "**not met**")
+              for c in data["gate"]]
+    if data["bugs"]:
+        lines += ["", "### Defects", "", _row("Requirement", "Summary", "Evidence", "Test"), _row(*["---"] * 4)]
+        lines += [_row(b["requirement"], b["summary"], b["evidence"], f"`{b['test_name']}`") for b in data["bugs"]]
+    if data["review"]:
+        lines += ["", "### Needs a person", "", *(f"- {r}" for r in data["review"])]
+    if gaps := data["gaps"]:
+        lines += ["", "### Open gaps", "", *("- " + g.replace("\n", "\n  ") for g in gaps)]
+    return "\n".join(lines) + "\n"
+
+
+def write(data: dict, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    raw = {"model": label, "module": ws.module, **asdict(result), "history": ws.history,
-           "cases": [c.model_dump() for c in ws.cases.values()],
-           "requirements_check": [asdict(c) | {"example": c.example.model_dump()} for c in ws.checked],
-           "bugs": [b.model_dump() for b in ws.bugs.values()]}
-    for name, text in {"report.html": html(ws, result, label), "TEST_CASES.md": markdown(ws),
-                       "run.json": json.dumps(raw, indent=2)}.items():
+    texts = {"report.html": html(data), "summary.md": summary(data), "run.json": json.dumps(data, indent=1)}
+    if data["mode"] != "check":  # there the tests and their design are the user's own
+        texts["TEST_CASES.md"] = test_cases(data)
+        if data["test_code"]:
+            texts[data["test_files"][0]] = data["test_code"]
+    for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8")
-    if ws.test_code:
-        (out / ws.test_file).write_text(ws.test_code, encoding="utf-8")
+
+
+def load(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        data = None
+    if not isinstance(data, dict) or data.get("schema") != 2:
+        raise ValueError(f"{path} is not a run.json of this CaseForge version. Run it again to get one")
+    return data

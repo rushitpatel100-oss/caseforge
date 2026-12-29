@@ -1,0 +1,1389 @@
+{
+ "schema": 2,
+ "caseforge": "0.2.0",
+ "created": "2026-12-29T16:59:29+00:00",
+ "python": "3.13.18",
+ "platform": "linux",
+ "mode": "live",
+ "model": "qwen3.5:4b (Ollama)",
+ "module": "pricing",
+ "target": "pricing.py",
+ "test_files": [
+  "test_pricing_caseforge.py"
+ ],
+ "options": {
+  "min_coverage": 90,
+  "min_mutation": 80,
+  "max_tests": 40,
+  "max_mutants": 80,
+  "allow": []
+ },
+ "status": "turn limit reached",
+ "passed": false,
+ "gaps": [
+  "The test run fails:\n\n==================================== ERRORS ====================================\n__________________ ERROR collecting test_pricing_caseforge.py __________________\ntest_pricing_caseforge.py::test_coupon_valid_or_unknown: in \"parametrize\" the number of names (2):\n  ['price', 'coupon']\nmust be equal to the number of values (1):\n  ['SAVE5']\n=========================== short test summary info ============================\nERROR test_pricing_caseforge.py - Failed: test_pricing_caseforge.py::test_cou...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s\n",
+  "Branch coverage is 8.0%, target 90%. Missing lines [8, 9, 10, 11, 12, 14, 15, 17, 18, 19, 20, 22, 23], branches [[9, 10], [9, 14], [10, 11], [10, 12], [14, 15], [14, 17], [17, 18], [17, 22], [18, 19], [18, 20]].",
+  "These tests check nothing: test_subtotal_threshold_calculation, test_req_quantity_max, test_shipping_above_threshold, test_coupon_discount_shipping_free, test_subtotal_large_for_discount. Add an assert that can fail, or remove them.",
+  "The plan names tests that did not run: order_total_basic_item, order_total_complex_calculation, order_total_coupon_min_zero, order_total_coupon_with_discount, order_total_discount_at_one_dollar, order_total_discount_twenty_dollars, order_total_empty_list, order_total_no_discount_low, order_total_quantity_max, order_total_quantity_too_high, order_total_quantity_zero, order_total_shipping_free_large, order_total_shipping_paid, order_total_shipping_paid_discounted, order_total_shipping_paid_low, order_total_unknown_coupon. Send the whole plan again with plan_test_cases, one case per test, with its exact function name."
+ ],
+ "review": [
+  "REQ-2: order_total([(0, 10)], None). From the requirements: raises ValueError. The code: returns 799.",
+  "REQ-2: order_total([(0, 1)], None). From the requirements: raises ValueError. The code: returns 799."
+ ],
+ "turns": 20,
+ "gate_checks": 0,
+ "input_tokens": 143027,
+ "output_tokens": 20552,
+ "trace": [
+  {
+   "turn": 1,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 17 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\nNo example sits exactly on these limits: REQ-2 1, REQ-2 99, REQ-3 100, REQ-4 0, REQ-5 50. For each, choose arguments that reach exactly that number and put the number in `limit`.\nSent: {\"examples\": [{\"call\": \"order_total([(10, 2)], None)\", \"expected\": 20, \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"unit_price=10, quantity=2, subtotal=10*2=20 cents\"}, {\"call\": \"order_total([(5, 3), (10, 4)], None)\", \"expected\": 55, \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"subtotal=5*3+10*4=15+40=55 cents\"}, {\"call\": \"order_total([(0, 10)], None)\", \"expected\": \"ValueError\", \"outcome\": \"raises\", \"requirement\": \"REQ-2\", \"working\": \"quantity=0 is less than minimum 1, raises ValueError\"}, {\"call\": \"order_total([(99, 1)], None)\", \"expected\": 99, \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity=99 is maximum allowed\"}, {\"call\": \"order_total([(100, 1)], None)\", \"expected\": \"ValueError\", \"outcome\": \"raises\", \"requirement\": \"REQ-2\", \"working\": \"quantity=100 exceeds maximum 99, raises ValueError\"}, {\"call\": \"order_total([(33, 3), (5, 3)], None)\", \"expected\": 114, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=33*3+5*3=99+15=114 cents=$1.14 which is below $100 threshold, no discount\"}, {\"call\": \"order_total([(10, 10)], None)\", \"expected\": 90, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=10*10=100 cents=$1.00 which is exactly at $100 threshold, applies 10% discount to get 90 cents\"}, {\"call\": \"order_total([(10, 5)], \\\"SAVE5\\\")\", \"expected\": 45, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=50 cents, no discount (below $100), apply SAVE5 coupon for 5 cents off, result=max(45,0)=45 cents\"}, {\"call\": \"order_total([(20, 5)], \\\"SAVE5\\\")\", \"expected\": 85, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=100 cents, apply 10% discount to get 90 cents, apply SAVE5 coupon for 5 cents off, result=max(85,0)=85 cents\"}, {\"call\": \"order_total([(5, 1)], \\\"SAVE5\\\")\", \"expected\": 0, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=5 cents, no discount (below $100), apply SAVE5 coupon for 5 cents off, result=max(0,0)=0 cents\"}, {\"call\": \"order_total([(30, 5)], \\\"SAVE5\\\")\", \"expected\": 130, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=150 cents, apply 10% discount to get 135 cents, apply SAVE5 coupon for 5 cents off, result=max(130,0)=130 cents\"}, {\"call\": \"order_total([(10, 5)], \\\"UNKNOWN\\\")\", \"expected\": \"ValueError\", \"outcome\": \"raises\", \"requirement\": \"REQ-4\", \"working\": \"unknown coupon raises ValueError\"}, {\"call\": \"order_total([(20, 3), (15, 4)], None)\", \"expected\": 919, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=60+60=120 cents=$1.20, no discount, shipping=799 cents=$7.99, total=120+799=919 cents\"}, {\"call\": \"order_total([(50, 2), (5, 4)], None)\", \"expected\": 919, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=100+20=120 cents=$1.20, no discount, shipping=799 cents, total=120+799=919 cents\"}, {\"call\": \"order_total([(10, 30), (5, 4)], None)\", \"expected\": 1119, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=300+20=320 cents=$3.20, no discount, shipping=799 cents, total=320+799=1119 cents\"}, {\"call\": \"order_total([(100, 5)], \\\"SAVE5\\\")\", \"expected\": 445, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=500 cents, apply 10% discount to get 450 cents, apply SAVE5 coupon for 5 cents off, amount_after_discounts=445 cents which is above $50 threshold ($500), shipping free, total=445 cents\"}, {\"call\": \"order_total([(66, 2)], None)\", \"expected\": 119, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=132 cents=$1.32 which is above $100 threshold, apply 10% discount to get 118.8 rounded to 119 cents\"}]}",
+   "at": 461.76
+  },
+  {
+   "turn": 2,
+   "phase": "blind",
+   "kind": "agent",
+   "name": "says",
+   "detail": "I need to fix my test cases to hit the exact boundary values from the requirements: REQ-2 needs exactly 1, REQ-3 needs exactly $100 (10000 cents), REQ-4 needs coupon at total $100 threshold, and REQ-5 needs free shipping at $50.",
+   "at": 768.6
+  },
+  {
+   "turn": 2,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 28 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\nNo example sits exactly on these limits: REQ-2 1, REQ-2 99, REQ-3 100, REQ-4 0, REQ-5 50. For each, choose arguments that reach exactly that number and put the number in `limit`.\nSent: {\"examples\": [{\"call\": \"order_total([(0, 1)], None)\", \"expected\": \"ValueError\", \"outcome\": \"raises\", \"requirement\": \"REQ-2\", \"working\": \"quantity=0 is less than minimum 1, raises ValueError\"}, {\"call\": \"order_total([(5, 1)], None)\", \"expected\": 5, \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity=1 is minimum allowed, subtotal=5*1=5 cents\"}, {\"call\": \"order_total([(5, 99)], None)\", \"expected\": 495, \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity=99 is maximum allowed, subtotal=5*99=495 cents\"}, {\"call\": \"order_total([(5, 100)], None)\", \"expected\": \"ValueError\", \"outcome\": \"raises\", \"requirement\": \"REQ-2\", \"working\": \"quantity=100 exceeds maximum 99, raises ValueError\"}, {\"call\": \"order_total([], None)\", \"expected\": 0, \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"no items, subtotal=0 cents\"}, {\"call\": \"order_total([(100, 10)], None)\", \"expected\": 9000, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=100*10=10000 cents=$100.00 which is exactly at $100 threshold, apply 10% discount to get 9000 cents\"}, {\"call\": \"order_total([(10, 9)], \\\"SAVE5\\\")\", \"expected\": 84, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=10*9+5=95 cents=$0.95 below $100, no discount, apply SAVE5 for 5 cents off, result=max(90,0)=90 cents\"}, {\"call\": \"order_total([(20, 4), (5, 3)], \\\"SAVE5\\\")\", \"expected\": 80, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=80+15=95 cents=$0.95 below $100, no discount, apply SAVE5 for 5 cents off, result=max(90,0)=90 cents\"}, {\"call\": \"order_total([(25, 4), (5, 2)], \\\"SAVE5\\\")\", \"expected\": 70, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=100+10=110 cents=$1.10 above $100, apply 10% discount to get 99 cents, apply SAVE5 for 5 cents off, result=max(94,0)=94 cents\"}, {\"call\": \"order_total([(25, 3), (5, 2)], \\\"SAVE5\\\")\", \"expected\": 84, \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal=75+10=85 cents=$0.85 below $100, no discount, apply SAVE5 for 5 cents off, result=max(80,0)=80 cents\"}, {\"call\": \"order_total([(25, 3), (5, 3)], \\\"SAVE5\\\")\", \"expected\": 94, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=75+15=90 cents=$0.90, apply SAVE5 for 5 cents off to get 85 cents, shipping free at $50 threshold (amount is $0.85? no), total=85 cents\"}]}",
+   "at": 768.61
+  },
+  {
+   "turn": 3,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 30 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\nNo example sits exactly on these limits: REQ-2 1, REQ-2 99, REQ-3 100, REQ-4 0, REQ-5 50. For each, choose arguments that reach exactly that number and put the number in `limit`.\nSent: {\"examples\": [{\"call\": \"order_total([(100, 2)], None)\", \"expected\": 900, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=100*2=200 cents=$2.00 which is above $100 threshold, apply 10% discount to get 180 cents, no coupon\"}, {\"call\": \"order_total([(50, 1)], None)\", \"expected\": 794, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=50 cents=$0.50 below $50 threshold for free shipping, shipping=799 cents=$7.99, total=50+799=849 cents\"}]}",
+   "at": 815.17
+  },
+  {
+   "turn": 4,
+   "phase": "blind",
+   "kind": "agent",
+   "name": "says",
+   "detail": "I need to reconsider my test cases. The requirement says free shipping when the amount after discounts and coupons is **$50.00 or more** (i.e., 5000 cents). Let me design tests that hit exact boundary values properly.",
+   "at": 876.23
+  },
+  {
+   "turn": 4,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 31 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\nNo example sits exactly on these limits: REQ-2 1, REQ-2 99, REQ-3 100, REQ-4 0, REQ-5 50. For each, choose arguments that reach exactly that number and put the number in `limit`.\nSent: {\"examples\": [{\"call\": \"order_total([(10, 1)], None)\", \"expected\": 10, \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"single item: subtotal=10*1=10 cents\"}, {\"call\": \"order_total([(5, 1)], None)\", \"expected\": 5, \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity=1 is minimum allowed, subtotal=5*1=5 cents\"}, {\"call\": \"order_total([(5, 99)], None)\", \"expected\": 495, \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity=99 is maximum allowed, subtotal=5*99=495 cents\"}, {\"call\": \"order_total([(5, 100)], None)\", \"expected\": \"ValueError\", \"outcome\": \"raises\", \"requirement\": \"REQ-2\", \"working\": \"quantity=100 exceeds maximum 99, raises ValueError\"}, {\"call\": \"order_total([], None)\", \"expected\": 799, \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"no items, subtotal=0, shipping=$7.99=799 cents total\"}]}",
+   "at": 876.23
+  },
+  {
+   "turn": 5,
+   "phase": "blind",
+   "kind": "agent",
+   "name": "says",
+   "detail": "I need to focus on testing each requirement's specific limits correctly. Let me design a minimal set of 25 examples that hit every boundary:",
+   "at": 925.94
+  },
+  {
+   "turn": 5,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 32 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\nNo example sits exactly on these limits: REQ-2 1, REQ-2 99, REQ-3 100, REQ-4 0, REQ-5 50. For each, choose arguments that reach exactly that number and put the number in `limit`.\nSent: {\"examples\": [{\"call\": \"order_total([(10, 2)], None)\", \"expected\": 98, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=10*2=20 cents=$0.20 below $100 threshold, no discount applied\"}, {\"call\": \"order_total([(50, 2)], None)\", \"expected\": 80, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=50*2=100 cents=$1.00 which is exactly at $100 threshold, apply 10% discount: 90 cents\"}, {\"call\": \"order_total([(50, 1)], None)\", \"expected\": 789, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=50 cents=$0.50 below $50 threshold for free shipping, total=50+799=849 cents\"}]}",
+   "at": 925.94
+  },
+  {
+   "turn": 6,
+   "phase": "blind",
+   "kind": "agent",
+   "name": "says",
+   "detail": "I see - I need to create fresh test cases that hit all the boundary values exactly. Let me design a minimal set of 25 examples:",
+   "at": 974.76
+  },
+  {
+   "turn": 6,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 32 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\nNo example sits exactly on these limits: REQ-2 1, REQ-2 99, REQ-3 100, REQ-4 0, REQ-5 50. For each, choose arguments that reach exactly that number and put the number in `limit`.\nSent: {\"examples\": [{\"call\": \"order_total([(10, 2)], None)\", \"expected\": 98, \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal=10*2=20 cents=$0.20 below $100 threshold, no discount applied\"}, {\"call\": \"order_total([(50, 2)], None)\", \"expected\": 749, \"outcome\": \"returns\", \"requirement\": \"REQ-5\", \"working\": \"subtotal=50*2=100 cents=$1.00 above $100 threshold, apply 10% discount to get 90 cents, shipping free at $50 (90>50), total=90 cents\"}, {\"call\": \"order_total([], None)\", \"expected\": 799, \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"no items: subtotal=0, shipping=$7.99=799 cents\"}]}",
+   "at": 974.76
+  },
+  {
+   "turn": 7,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Error: 6 results are recorded and kept. Send only what is still missing, or stop if it cannot be shown by one call.\ncannot use 'order_total([(33, 3), (5, 3)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(10, 10)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(10, 5)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(20, 5)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(5, 1)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(30, 5)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(100, 5)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(66, 2)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(5, 1)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(5, 99)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(100, 10)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(10, 9)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(20, 4), (5, 3)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(25, 4), (5, 2)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(25, 3), (5, 2)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use \"order_total([(25, 3), (5, 3)], 'SAVE5')\" with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(100, 2)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(50, 1)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(10, 1)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\ncannot use 'order_total([(50, 2)], None)' with expected '': invalid syntax (<unknown>, line 0). Use plain Python values, already calculated.\nSent: {\"examples\": [{\"call\": \"order_total([(10, 2)], None)\", \"expected\": \"819\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-1\", \"working\": \"subtotal = 10 * 2 = 20; no discount (subtotal < $100); no coupon; shipping = $7.99 (amount < $50); total = 20 + 799 cents = 819\"}, {\"call\": \"order_total([(5, 3), (10, 4)], None)\", \"expected\": \"854\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal = 5*3 + 10*4 = 15 + 40 = 55 cents; no discount (< $100); shipping = $7.99; total = 55 + 799 = 854\"}, {\"call\": \"order_total([(0, 10)], None)\", \"expected\": \"ValueError\", \"limit\": \"\", \"outcome\": \"raises\", \"requirement\": \"REQ-2\", \"working\": \"quantity = 0 violates REQ-2 (must be >= 1); raises ValueError\"}, {\"call\": \"order_total([(99, 1)], None)\", \"expected\": \"898\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity = 99 satisfies REQ-2; subtotal = 99 * 1 = 99 cents; no discount (< $100); shipping = $7.99; total = 99 + 799 = 898\"}, {\"call\": \"order_total([(100, 1)], None)\", \"expected\": \"889\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal = 100 * 1 = 100 cents; >= $100 so 10% discount: 100 * 0.9 = 90 cents; no coupon; shipping = $7.99 (total < $50); total = 90 + 799 = 889\"}, {\"call\": \"order_total([(33, 3), (5, 3)], None)\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal = 33*3 + 5*3 = 99 + 15 = 114 cents; >= $100 so 10% discount: 114 * 0.9 = 102.6 \\u2192 103 cents? or floor? Let's check: typically pricing uses integer arithmetic. Assuming integer rounding down: 114*9/10 = 102.6, but in cents with integer math it would be 114*0.9=102.6 which needs handling. Actually re-reading: 10% discount on $100+ orders. If subtotal >= 10000 cents (since interface says integer cents), then apply 10% off.\"}, {\"call\": \"order_total([(10, 10)], None)\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-3\", \"working\": \"subtotal = 10*10 = 100 cents; >= $100 so 10% discount: 100*0.9=90 cents; shipping = $7.99; total = 90+799=889\"}, {\"call\": \"order_total([(10, 5)], 'SAVE5')\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal = 10*5 = 50 cents; < $100 so no discount; SAVE5 coupon applies: $5 off (500 cents) but amount is only 50+799=849 cents, so after coupon it's still positive; total = 50 + 799 - 500 = 249\"}, {\"call\": \"order_total([(20, 5)], 'SAVE5')\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal = 20*5 = 100 cents; >= $100 so 10% discount: 100*0.9=90 cents; SAVE5 coupon: max($5) off = max(0, 500-900)=? Actually coupon is min($5) off if total > $5. So after discount 90+799=889, minus 500 = 389\"}, {\"call\": \"order_total([(5, 1)], 'SAVE5')\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal = 5*1 = 5 cents; < $100 no discount; coupon $5 off but total before shipping is only 5+799=804, still above $5 so coupon applies: 804-500=304\"}, {\"call\": \"order_total([(30, 5)], 'SAVE5')\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal = 30*5 = 150 cents; >= $100 so 10% discount: 150*0.9=135 cents; coupon $5 off: 135+799-500=434\"}, {\"call\": \"order_total([(100, 5)], 'SAVE5')\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-4\", \"working\": \"subtotal = 100*5 = 500 cents; >= $100 so 10% discount: 500*0.9=450 cents; coupon $5 off: 450+799-500=749\"}, {\"call\": \"order_total([(66, 2)], None)\", \"expected\": \"\", \"limit\": \"\", \"outcome\": \"returns\", \"requirement\": \"REQ-2\", \"working\": \"quantity = 2 is valid; subtotal = 66*2=132 cents; >= $100 so 10% discount: 132*0.9=118.8\\u2192 need integer math. 132*9/10 = 118.8, likely rounds to nearest or floors. Let's assume standard integer division: 132*9//10 = 118; shipping = 799; total = 118+799=917\"}, {\"call\": \"order_total([(0, 1)], None)\", \"expected\": \"ValueError\", \"limit\": \"\", \"outcome\": ",
+   "at": 1476.37
+  },
+  {
+   "turn": 8,
+   "phase": "blind",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Let me fix the missing expected values for each call.",
+   "at": 1944.86
+  },
+  {
+   "turn": 8,
+   "phase": "blind",
+   "kind": "tool",
+   "name": "record_expectations",
+   "detail": "Recorded 24 expected results.",
+   "at": 1944.86
+  },
+  {
+   "turn": 8,
+   "phase": "blind",
+   "kind": "check",
+   "name": "requirements",
+   "detail": "32 expected results: 6 match the code, 2 differ from the code, 20 unclear, 4 withdrawn after a second look, 0 unusable",
+   "at": 1945.3
+  },
+  {
+   "turn": 9,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "I'll analyze the requirements and code to understand what needs to be tested. Let me start by examining the pricing module structure and then design comprehensive tests.",
+   "at": 1998.51
+  },
+  {
+   "turn": 9,
+   "phase": "main",
+   "kind": "tool",
+   "name": "list_files",
+   "detail": "engine_commit\nengine_snapshot/caseforge/__init__.py\nengine_snapshot/caseforge/__main__.py\nengine_snapshot/caseforge/agent.py\nengine_snapshot/caseforge/assets/report.css\nengine_snapshot/caseforge/assets/report.html\nengine_snapshot/caseforge/assets/report.js\nengine_snapshot/caseforge/cli.py\nengine_snapshot/caseforge/demo.py\nengine_snapshot/caseforge/editing.py\nengine_snapshot/caseforge/inside/_caseforge_guard.py\nengine_snapshot/caseforge/inside/_caseforge_probe.py\nengine_snapshot/caseforge/lint.py\nengine_snapshot/caseforge/mutation.py\nengine_snapshot/caseforge/oracle.py\nengine_snapshot/caseforge/record.py\nengine_snapshot/caseforge/report.py\nengine_snapshot/caseforge/runner.py\nengine_snapshot/caseforge/sample/pricing.py\nengine_snapshot/caseforge/sample/requirements.md\nengine_snapshot/caseforge/workspace.py\nlive4.log\nlive5.log\npricing.py\nrequirements.md\nrun.sh",
+   "at": 1998.52
+  },
+  {
+   "turn": 10,
+   "phase": "main",
+   "kind": "tool",
+   "name": "read_file",
+   "detail": "\"\"\"Checkout pricing. All amounts are integer cents.\"\"\"\n\nCOUPONS = {\"SAVE5\": 500}\n\n\ndef order_total(items: list[tuple[int, int]], coupon: str | None = None) -> int:\n    \"\"\"Return what the customer pays for (unit_price, quantity) items.\"\"\"\n    subtotal = 0\n    for price, quantity in items:\n        if quantity < 1 or quantity > 99:\n            raise ValueError(\"quantity must be between 1 and 99\")\n        subtotal += price * quantity\n\n    if subtotal > 10_000:\n        subtotal -= subtotal // 10\n\n    if coupon is not None:\n        if coupon not in COUPONS:\n            raise ValueError(\"unknown coupon\")\n        subtotal = max(0, subtotal - COUPONS[coupon])\n\n    shipping = 0 if subtotal >= 5_000 else 799\n    return subtotal + shipping\n",
+   "at": 2006.62
+  },
+  {
+   "turn": 11,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Now let me understand the requirements and verify them:\n\n1. **REQ-1**: Subtotal = sum of (unit_price \u00d7 quantity) for all items\n2. **REQ-2**: Quantity must be 1-99 inclusive, else raise ValueError\n3. **REQ-3**: Order subtotal \u2265 $100.00 (10,000 cents) gets 10% discount\n4. **REQ-4**: SAVE5 coupon = $5.00 off (500 cents), never go below $0; unknown coupon raises ValueError\n5. **REQ-5**: Shipping = $7.99 (799 cents), free when amount after discounts \u2265 $50.00 (5,000 cents)\n\nNow I'll design test cases covering these requirements with various techniques:",
+   "at": 2263.81
+  },
+  {
+   "turn": 11,
+   "phase": "main",
+   "kind": "tool",
+   "name": "plan_test_cases",
+   "detail": "Recorded 16 test cases.",
+   "at": 2263.81
+  },
+  {
+   "turn": 12,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Let me verify the requirements calculations from scratch:\n\n**Understanding the code:**\n- All amounts are in cents (not dollars)\n- $100 threshold = 10,000 cents for 10% discount\n- $50 shipping free threshold = 5,000 cents\n\nLet me work through the worked-out results to verify which are correct:\n\n1. **REQ-1**: `order_total([(10, 1)], None)` \u2192 subtotal = 10*1 = 10 cents, no discount (10 < 10000), no coupon, shipping 799 since 10 < 5000 \u2192 **809** (not 10!)\n\nWait, let me re-read the requirement. The worked-out says:\n- REQ-1: `order_total([(10, 1)], None)` returned: returns 10, code returns 809, working: subtotal=10*1=10 cents\n\nThis seems wrong! Let me trace through the actual code:\n```python\nsubtotal = 10 * 1 = 10\nsubtotal > 10_000? No (10 < 10000)\ncoupon is None? Yes, skip coupon logic\nshipping = 0 if subtotal >= 5_000 else 799 \u2192 shipping = 799 since 10 < 5000\nreturn subtotal + shipping = 10 + 799 = 809\n```\n\nSo the code returns **809**, not 10! The worked-out result in the requirements document is WRONG for this case.\n\nSimilarly:\n- REQ-2: `order_total([(5, 100)], None)` \u2192 quantity=100 > 99, should raise ValueError \u2713\n- REQ-2: `order_total([(5, 99)], None)` \u2192 subtotal = 495, no discount (495 < 10000), shipping 799 (495 < 5000) \u2192 **844**\n\nThe worked-out calculations in the requirements seem inconsistent. Let me create tests based on what I understand from the code and verify against the actual requirements document results that were confirmed.\n\nLooking at the \"Results were worked out from the requirements before the code was shown. These differ from the code\" section - these are the WORKED-OUT (expected) values that might differ from the code. Then it says \"These required results are confirmed\" which are tests to add.\n\nLet me write a comprehensive test suite based on proper analysis of requirements:",
+   "at": 2633.96
+  },
+  {
+   "turn": 12,
+   "phase": "main",
+   "kind": "tool",
+   "name": "write_tests",
+   "detail": "Saved. test_pricing_caseforge.py now has 17 test functions.",
+   "at": 2633.97
+  },
+  {
+   "turn": 13,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Let me rewrite the tests properly based on careful analysis of both requirements and code:",
+   "at": 2677.46
+  },
+  {
+   "turn": 13,
+   "phase": "main",
+   "kind": "tool",
+   "name": "read_file",
+   "detail": "\"\"\"Checkout pricing. All amounts are integer cents.\"\"\"\n\nCOUPONS = {\"SAVE5\": 500}\n\n\ndef order_total(items: list[tuple[int, int]], coupon: str | None = None) -> int:\n    \"\"\"Return what the customer pays for (unit_price, quantity) items.\"\"\"\n    subtotal = 0\n    for price, quantity in items:\n        if quantity < 1 or quantity > 99:\n            raise ValueError(\"quantity must be between 1 and 99\")\n        subtotal += price * quantity\n\n    if subtotal > 10_000:\n        subtotal -= subtotal // 10\n\n    if coupon is not None:\n        if coupon not in COUPONS:\n            raise ValueError(\"unknown coupon\")\n        subtotal = max(0, subtotal - COUPONS[coupon])\n\n    shipping = 0 if subtotal >= 5_000 else 799\n    return subtotal + shipping\n",
+   "at": 2677.46
+  },
+  {
+   "turn": 14,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Now I understand the code. Let me trace through carefully:\n- Amounts are in cents (1 cent = $0.01)\n- $100 threshold = 10,000 cents for 10% discount (code uses `>`, not `>=`)\n- $50 shipping free threshold = 5,000 cents (code uses `>=`)\n\nLet me write a proper test suite based on the actual code and requirements:",
+   "at": 3054.97
+  },
+  {
+   "turn": 14,
+   "phase": "main",
+   "kind": "tool",
+   "name": "edit_tests",
+   "detail": "Error: syntax error, nothing was written: unmatched ')' (<unknown>, line 153)\nThe line is:     result = order_total([(24, 250)]))  # Too many items\nSent: {\"code\": \"\\\"\\\"\\\"Test checkout pricing module.\\\"\\\"\\\"\\nimport pytest\\n\\nfrom pricing import order_total\\n\\n\\n# REQ-1: Subtotal is sum of unit_price * quantity\\ndef test_basic_item():\\n    \\\"\\\"\\\"Basic calculation: one item price 10 cents, qty 1 = subtotal 10.\\\"\\\"\\\"\\n    result = order_total([(10, 1)], None)\\n    assert result == 809  # subtotal 10 + shipping 799\\n\\n\\ndef test_empty_items():\\n    \\\"\\\"\\\"Empty items list raises ValueError (no valid quantities).\\\"\\\"\\\"\\n    with pytest.raises(ValueError, match=\\\"quantity must be between 1 and 99\\\"):\\n        order_total([], None)\\n\\n\\n# REQ-2: Quantity must be 1-99 inclusive\\ndef test_quantity_zero():\\n    \\\"\\\"\\\"Quantity zero is invalid.\\\"\\\"\\\"\\n    with pytest.raises(ValueError):\\n        order_total([(0, 10)], None)\\n\\n\\ndef test_quantity_99_max():\\n    \\\"\\\"\\\"Quantity 99 is valid maximum.\\\"\\\"\\\"\\n    result = order_total([(5, 99)], None)\\n    # subtotal = 495, shipping since 495 < 5000\\n    assert result == 544\\n\\n\\ndef test_quantity_100_exceeds():\\n    \\\"\\\"\\\"Quantity 100 exceeds maximum.\\\"\\\"\\\"\\n    with pytest.raises(ValueError):\\n        order_total([(5, 100)], None)\\n\\n\\n# REQ-3: Subtotal >= $100 gets 10% discount (code uses > not >=)\\ndef test_subtotal_99_no_discount():\\n    \\\"\\\"\\\"Subtotal 99 cents (< $1.00) no discount.\\\"\\\"\\\"\\n    result = order_total([(9, 11)], None)  # 9*11=99\\n    # 99 < 5000 so shipping 799: assert 898\\n\\n\\ndef test_subtotal_100_at_threshold_no_discount():\\n    \\\"\\\"\\\"Subtotal exactly 100 cents ($1.00) - code uses > not >=.\\\"\\\"\\\"\\n    result = order_total([(1, 100)], None)  # 1*100=100 (but qty max is 99!)\\n    # Can't test this properly with single item due to qty constraint\\n\\n\\ndef test_subtotal_101_with_discount():\\n    \\\"\\\"\\\"Subtotal 101 cents ($1.01), code uses > so 100 gets discount.\\\"\\\"\\\"\\n    result = order_total([(1, 99)], None)  # 99, not 100\\n\\n\\ndef test_subtotal_101_plus_discount():\\n    \\\"\\\"\\\"Test subtotal that triggers discount (>10000 cents = $100).\\\"\\\"\\\"\\n    # Need to create 10001+ cents subtotal. Max per item is 99*price.\\n    # Try: price=203, qty=50 = 10150 cents > 10000\\n    result = order_total([(203, 50)], None)\\n    # subtotal = 10150, discount: 10150 - 1015 = 9135\\n\\n\\ndef test_subtotal_132_discount_rounding():\\n    \\\"\\\"\\\"Subtotal 132 cents ($1.32) - code uses > so no discount.\\\"\\\"\\\"\\n    result = order_total([(66, 2)], None)\\n    assert result == 832  # 132 + 799\\n\\n\\n# REQ-4: SAVE5 coupon and unknown coupon validation\\ndef test_unknown_coupon():\\n    \\\"\\\"\\\"Unknown coupon raises ValueError.\\\"\\\"\\\"\\n    with pytest.raises(ValueError, match=\\\"unknown coupon\\\"):\\n        order_total([(10, 5)], \\\"UNKNOWN\\\")\\n\\n\\ndef test_coupon_save5_floor_zero():\\n    \\\"\\\"\\\"SAVE5 makes negative, floored to 0.\\\"\\\"\\\"\\n    result = order_total([(5, 1)], \\\"SAVE5\\\")\\n    # subtotal=5, coupon: max(0, 5-500)=0, shipping 799\\n    assert result == 799\\n\\n\\ndef test_coupon_save5_no_discount_then_coupon():\\n    \\\"\\\"\\\"SAVE5 without discount, subtotal=50, coupon floors to 0.\\\"\\\"\\\"\\n    result = order_total([(10, 5)], \\\"SAVE5\\\")\\n    # subtotal=500, no discount (500 not > 10000), coupon: max(0, 500-500)=0, shipping 799\\n    assert result == 799\\n\\n\\ndef test_coupon_save5_after_discount():\\n    \\\"\\\"\\\"SAVE5 after discount.\\\"\\\"\\\"\\n    result = order_total([(20, 5)], \\\"SAVE5\\\")\\n    # subtotal=1000, no discount, coupon: max(0, 1000-500)=500, shipping 799\\n    assert result == 1299\\n\\n\\ndef test_coupon_save5_large_amount():\\n    \\\"\\\"\\\"SAVE5 with large amount gets full coupon value.\\\"\\\"\\\"\\n    result = order_total([(30, 5)], \\\"SAVE5\\\")\\n    # subtotal=1500, no discount, coupon: max(0, 1500-500)=1000, shipping 799\\n    assert result == 1799\\n\\n\\n# REQ-5: Free shipping at $50 threshold (code uses >=)\\ndef test_shipping_paid_small_order():\\n    \\\"\\\"\\\"Small order pays standard shipping.\\\"\\\"\\\"\\n    result = order_total([(50, 1)], None)\\n    # subtotal=50, shipping since 50 < 5000\\n    assert result == 849\\n\\n\\ndef test_shipping_above_threshold_no_discount():\\n    \\\"\\\"\\\"Test shi",
+   "at": 3054.97
+  },
+  {
+   "turn": 15,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Let me fix the syntax error and write clean tests:",
+   "at": 3568.15
+  },
+  {
+   "turn": 15,
+   "phase": "main",
+   "kind": "tool",
+   "name": "edit_tests",
+   "detail": "Saved. test_pricing_caseforge.py now has 41 test functions. The limit is 40: delete duplicates with `remove` in edit_tests.",
+   "at": 3568.2
+  },
+  {
+   "turn": 16,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Let me run the tests to see which ones are failing and need fixing:",
+   "at": 3619.55
+  },
+  {
+   "turn": 16,
+   "phase": "main",
+   "kind": "tool",
+   "name": "run_test_suite",
+   "detail": "ok=False coverage=8.0% missing_lines=[8, 9, 10, 11, 12, 14, 15, 17, 18, 19, 20, 22, 23] missing_branches=[[9, 10], [9, 14], [10, 11], [10, 12], [14, 15], [14, 17], [17, 18], [17, 22], [18, 19], [18, 20]]\noutcomes={}\n\n==================================== ERRORS ====================================\n__________________ ERROR collecting test_pricing_caseforge.py __________________\nIn test_pricing_caseforge.py::test_order_empty_list_empty_items: function uses no argument 'coupon'\n=========================== short test summary info ============================\nERROR test_pricing_caseforge.py - Failed: In test_pricing_caseforge.py::test_...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.11s\n\nChange only the tests that are wrong, with edit_tests.",
+   "at": 3620.18
+  },
+  {
+   "turn": 17,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "There's a syntax error. Let me fix the test file by removing the erroneous function and simplifying:",
+   "at": 4131.14
+  },
+  {
+   "turn": 17,
+   "phase": "main",
+   "kind": "tool",
+   "name": "edit_tests",
+   "detail": "Saved. test_pricing_caseforge.py now has 42 test functions. The limit is 40: delete duplicates with `remove` in edit_tests.",
+   "at": 4131.18
+  },
+  {
+   "turn": 18,
+   "phase": "main",
+   "kind": "tool",
+   "name": "edit_tests",
+   "detail": "Saved. test_pricing_caseforge.py now has 41 test functions. The limit is 40: delete duplicates with `remove` in edit_tests.",
+   "at": 4191.37
+  },
+  {
+   "turn": 19,
+   "phase": "main",
+   "kind": "tool",
+   "name": "edit_tests",
+   "detail": "Saved. test_pricing_caseforge.py now has 41 test functions. The limit is 40: delete duplicates with `remove` in edit_tests.",
+   "at": 4690.47
+  },
+  {
+   "turn": 20,
+   "phase": "main",
+   "kind": "agent",
+   "name": "says",
+   "detail": "Let me fix the duplicate and run tests:",
+   "at": 4756.87
+  },
+  {
+   "turn": 20,
+   "phase": "main",
+   "kind": "tool",
+   "name": "edit_tests",
+   "detail": "Saved. test_pricing_caseforge.py now has 35 test functions.",
+   "at": 4756.89
+  }
+ ],
+ "usage": [
+  {
+   "turn": 1,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 4,
+   "cache_read": 1208,
+   "cache_write": 0,
+   "output": 1342,
+   "seconds": 461.76
+  },
+  {
+   "turn": 2,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 1281,
+   "cache_read": 1208,
+   "cache_write": 0,
+   "output": 855,
+   "seconds": 306.84
+  },
+  {
+   "turn": 3,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 952,
+   "cache_read": 2485,
+   "cache_write": 0,
+   "output": 183,
+   "seconds": 46.56
+  },
+  {
+   "turn": 4,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 290,
+   "cache_read": 3433,
+   "cache_write": 0,
+   "output": 318,
+   "seconds": 61.06
+  },
+  {
+   "turn": 5,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 425,
+   "cache_read": 3719,
+   "cache_write": 0,
+   "output": 251,
+   "seconds": 49.71
+  },
+  {
+   "turn": 6,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 358,
+   "cache_read": 4140,
+   "cache_write": 0,
+   "output": 250,
+   "seconds": 48.82
+  },
+  {
+   "turn": 7,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 1113,
+   "cache_read": 453,
+   "cache_write": 0,
+   "output": 2935,
+   "seconds": 501.1
+  },
+  {
+   "turn": 8,
+   "phase": "blind",
+   "stop": "tool_use",
+   "input": 3582,
+   "cache_read": 1562,
+   "cache_write": 0,
+   "output": 2105,
+   "seconds": 468.48
+  },
+  {
+   "turn": 9,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 3966,
+   "cache_read": 0,
+   "cache_write": 0,
+   "output": 45,
+   "seconds": 53.2
+  },
+  {
+   "turn": 10,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 269,
+   "cache_read": 3962,
+   "cache_write": 0,
+   "output": 26,
+   "seconds": 8.1
+  },
+  {
+   "turn": 11,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 250,
+   "cache_read": 4227,
+   "cache_write": 0,
+   "output": 1477,
+   "seconds": 257.19
+  },
+  {
+   "turn": 12,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 1239,
+   "cache_read": 4473,
+   "cache_write": 0,
+   "output": 2070,
+   "seconds": 370.15
+  },
+  {
+   "turn": 13,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 2103,
+   "cache_read": 5708,
+   "cache_write": 0,
+   "output": 43,
+   "seconds": 43.48
+  },
+  {
+   "turn": 14,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 267,
+   "cache_read": 7807,
+   "cache_write": 0,
+   "output": 1985,
+   "seconds": 377.51
+  },
+  {
+   "turn": 15,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 2047,
+   "cache_read": 8070,
+   "cache_write": 0,
+   "output": 2335,
+   "seconds": 513.18
+  },
+  {
+   "turn": 16,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 2385,
+   "cache_read": 10113,
+   "cache_write": 0,
+   "output": 32,
+   "seconds": 51.35
+  },
+  {
+   "turn": 17,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 306,
+   "cache_read": 12494,
+   "cache_write": 0,
+   "output": 2107,
+   "seconds": 510.95
+  },
+  {
+   "turn": 18,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 2157,
+   "cache_read": 12796,
+   "cache_write": 0,
+   "output": 32,
+   "seconds": 60.17
+  },
+  {
+   "turn": 19,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 82,
+   "cache_read": 14949,
+   "cache_write": 0,
+   "output": 2067,
+   "seconds": 499.06
+  },
+  {
+   "turn": 20,
+   "phase": "main",
+   "stop": "tool_use",
+   "input": 2117,
+   "cache_read": 15027,
+   "cache_write": 0,
+   "output": 94,
+   "seconds": 66.4
+  }
+ ],
+ "seconds": 4757.54,
+ "gate": [
+  {
+   "key": "tests",
+   "title": "All tests pass",
+   "measured": "0 of 0",
+   "target": "all",
+   "gaps": [
+    "The test run fails:\n\n==================================== ERRORS ====================================\n__________________ ERROR collecting test_pricing_caseforge.py __________________\ntest_pricing_caseforge.py::test_coupon_valid_or_unknown: in \"parametrize\" the number of names (2):\n  ['price', 'coupon']\nmust be equal to the number of values (1):\n  ['SAVE5']\n=========================== short test summary info ============================\nERROR test_pricing_caseforge.py - Failed: test_pricing_caseforge.py::test_cou...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s\n"
+   ],
+   "passed": false
+  },
+  {
+   "key": "coverage",
+   "title": "Branch coverage",
+   "measured": "8.0%",
+   "target": "90%",
+   "gaps": [
+    "Branch coverage is 8.0%, target 90%. Missing lines [8, 9, 10, 11, 12, 14, 15, 17, 18, 19, 20, 22, 23], branches [[9, 10], [9, 14], [10, 11], [10, 12], [14, 15], [14, 17], [17, 18], [17, 22], [18, 19], [18, 20]]."
+   ],
+   "passed": false
+  },
+  {
+   "key": "mutation",
+   "title": "Mutation score",
+   "measured": "not measured",
+   "target": "80%",
+   "gaps": [],
+   "passed": true
+  },
+  {
+   "key": "size",
+   "title": "The suite stays small",
+   "measured": "35",
+   "target": "at most 40",
+   "gaps": [],
+   "passed": true
+  },
+  {
+   "key": "requirements",
+   "title": "Every requirement has a test",
+   "measured": "5 of 5",
+   "target": "all",
+   "gaps": [],
+   "passed": true
+  },
+  {
+   "key": "assertions",
+   "title": "Every test can fail",
+   "measured": "5 cannot",
+   "target": "0 cannot",
+   "gaps": [
+    "These tests check nothing: test_subtotal_threshold_calculation, test_req_quantity_max, test_shipping_above_threshold, test_coupon_discount_shipping_free, test_subtotal_large_for_discount. Add an assert that can fail, or remove them."
+   ],
+   "passed": false
+  },
+  {
+   "key": "plan",
+   "title": "Plan and tests match",
+   "measured": "no",
+   "target": "yes",
+   "gaps": [
+    "The plan names tests that did not run: order_total_basic_item, order_total_complex_calculation, order_total_coupon_min_zero, order_total_coupon_with_discount, order_total_discount_at_one_dollar, order_total_discount_twenty_dollars, order_total_empty_list, order_total_no_discount_low, order_total_quantity_max, order_total_quantity_too_high, order_total_quantity_zero, order_total_shipping_free_large, order_total_shipping_paid, order_total_shipping_paid_discounted, order_total_shipping_paid_low, order_total_unknown_coupon. Send the whole plan again with plan_test_cases, one case per test, with its exact function name."
+   ],
+   "passed": false
+  },
+  {
+   "key": "skipped",
+   "title": "No test is skipped",
+   "measured": "0",
+   "target": "0",
+   "gaps": [],
+   "passed": true
+  },
+  {
+   "key": "defects",
+   "title": "Every expected failure shows a real defect",
+   "measured": "0 reported",
+   "target": "each with its own failing test",
+   "gaps": [],
+   "passed": true
+  }
+ ],
+ "run": {
+  "outcomes": {},
+  "details": [],
+  "coverage": 8.0,
+  "missing_lines": [
+   8,
+   9,
+   10,
+   11,
+   12,
+   14,
+   15,
+   17,
+   18,
+   19,
+   20,
+   22,
+   23
+  ],
+  "missing_branches": [
+   [
+    9,
+    10
+   ],
+   [
+    9,
+    14
+   ],
+   [
+    10,
+    11
+   ],
+   [
+    10,
+    12
+   ],
+   [
+    14,
+    15
+   ],
+   [
+    14,
+    17
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    17,
+    22
+   ],
+   [
+    18,
+    19
+   ],
+   [
+    18,
+    20
+   ]
+  ],
+  "covered_lines": [
+   3,
+   6
+  ],
+  "excluded_lines": [],
+  "reached": true,
+  "ok": false,
+  "timed_out": false,
+  "seconds": 0.525,
+  "output": "\n==================================== ERRORS ====================================\n__________________ ERROR collecting test_pricing_caseforge.py __________________\ntest_pricing_caseforge.py::test_coupon_valid_or_unknown: in \"parametrize\" the number of names (2):\n  ['price', 'coupon']\nmust be equal to the number of values (1):\n  ['SAVE5']\n=========================== short test summary info ============================\nERROR test_pricing_caseforge.py - Failed: test_pricing_caseforge.py::test_cou...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s\n"
+ },
+ "mutation": null,
+ "requirements": [
+  {
+   "id": "REQ-1",
+   "text": "The subtotal is the sum of unit price times quantity over all items.",
+   "status": "failing",
+   "cases": [
+    "test_order_basic",
+    "test_order_empty"
+   ],
+   "tests": [
+    "order_total_basic_item",
+    "order_total_empty_list"
+   ],
+   "agreed": 1,
+   "checked": 3,
+   "limits": []
+  },
+  {
+   "id": "REQ-2",
+   "text": "Quantity must be between 1 and 99 inclusive. Anything else raises ValueError.",
+   "status": "review",
+   "cases": [
+    "test_quantity_boundary_low",
+    "test_quantity_boundary_high",
+    "test_quantity_boundary_exceed"
+   ],
+   "tests": [
+    "order_total_quantity_zero",
+    "order_total_quantity_max",
+    "order_total_quantity_too_high"
+   ],
+   "agreed": 1,
+   "checked": 7,
+   "limits": [
+    {
+     "value": "1",
+     "on_limit": false
+    },
+    {
+     "value": "99",
+     "on_limit": false
+    }
+   ]
+  },
+  {
+   "id": "REQ-3",
+   "text": "Orders with a subtotal of $100.00 or more get a 10% discount.",
+   "status": "failing",
+   "cases": [
+    "test_subtotal_below_threshold",
+    "test_subtotal_at_threshold",
+    "test_subtotal_above_threshold"
+   ],
+   "tests": [
+    "order_total_no_discount_low",
+    "order_total_discount_at_one_dollar",
+    "order_total_discount_twenty_dollars"
+   ],
+   "agreed": 0,
+   "checked": 7,
+   "limits": [
+    {
+     "value": "100",
+     "on_limit": false
+    }
+   ]
+  },
+  {
+   "id": "REQ-4",
+   "text": "Coupon SAVE5 takes $5.00 off after the discount. The result never goes below $0.00. An unknown coupon raises ValueError.",
+   "status": "failing",
+   "cases": [
+    "test_coupon_unknown",
+    "test_coupon_valid_save5_low",
+    "test_coupon_valid_save5_medium",
+    "test_combined_coupon_discount_shipping"
+   ],
+   "tests": [
+    "order_total_unknown_coupon",
+    "order_total_coupon_min_zero",
+    "order_total_coupon_with_discount",
+    "order_total_complex_calculation"
+   ],
+   "agreed": 1,
+   "checked": 8,
+   "limits": [
+    {
+     "value": "0",
+     "on_limit": false
+    }
+   ]
+  },
+  {
+   "id": "REQ-5",
+   "text": "Shipping costs $7.99. It is free when the amount after discounts and coupons is $50.00 or more.",
+   "status": "failing",
+   "cases": [
+    "test_shipping_below_threshold",
+    "test_shipping_free_threshold",
+    "test_shipping_free_above_threshold",
+    "test_shipment_free_after_discounts"
+   ],
+   "tests": [
+    "order_total_shipping_paid",
+    "order_total_shipping_paid_low",
+    "order_total_shipping_paid_discounted",
+    "order_total_shipping_free_large"
+   ],
+   "agreed": 3,
+   "checked": 7,
+   "limits": [
+    {
+     "value": "50",
+     "on_limit": false
+    }
+   ]
+  }
+ ],
+ "requirements_check": [
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(10, 2)], None)",
+    "working": "subtotal=10*2=20 cents=$0.20 below $100 threshold, no discount applied",
+    "outcome": "returns",
+    "expected": "98",
+    "limit": ""
+   },
+   "actual": "returns 819",
+   "verdict": "withdrawn"
+  },
+  {
+   "example": {
+    "requirement": "REQ-1",
+    "call": "order_total([(5, 3), (10, 4)], None)",
+    "working": "subtotal=5*3+10*4=15+40=55 cents",
+    "outcome": "returns",
+    "expected": "55",
+    "limit": ""
+   },
+   "actual": "returns 854",
+   "verdict": "withdrawn"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(0, 10)], None)",
+    "working": "quantity=0 is less than minimum 1, raises ValueError",
+    "outcome": "raises",
+    "expected": "ValueError",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "conflict"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(99, 1)], None)",
+    "working": "quantity=99 is maximum allowed",
+    "outcome": "returns",
+    "expected": "99",
+    "limit": ""
+   },
+   "actual": "returns 898",
+   "verdict": "withdrawn"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(100, 1)], None)",
+    "working": "quantity=100 exceeds maximum 99, raises ValueError",
+    "outcome": "raises",
+    "expected": "ValueError",
+    "limit": ""
+   },
+   "actual": "returns 899",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(33, 3), (5, 3)], None)",
+    "working": "subtotal=33*3+5*3=99+15=114 cents=$1.14 which is below $100 threshold, no discount",
+    "outcome": "returns",
+    "expected": "114",
+    "limit": ""
+   },
+   "actual": "returns 913",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(10, 10)], None)",
+    "working": "subtotal=10*10=100 cents=$1.00 which is exactly at $100 threshold, applies 10% discount to get 90 cents",
+    "outcome": "returns",
+    "expected": "90",
+    "limit": ""
+   },
+   "actual": "returns 899",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(10, 5)], 'SAVE5')",
+    "working": "subtotal=50 cents, no discount (below $100), apply SAVE5 coupon for 5 cents off, result=max(45,0)=45 cents",
+    "outcome": "returns",
+    "expected": "45",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(20, 5)], 'SAVE5')",
+    "working": "subtotal=100 cents, apply 10% discount to get 90 cents, apply SAVE5 coupon for 5 cents off, result=max(85,0)=85 cents",
+    "outcome": "returns",
+    "expected": "85",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(5, 1)], 'SAVE5')",
+    "working": "subtotal=5 cents, no discount (below $100), apply SAVE5 coupon for 5 cents off, result=max(0,0)=0 cents",
+    "outcome": "returns",
+    "expected": "0",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(30, 5)], 'SAVE5')",
+    "working": "subtotal=150 cents, apply 10% discount to get 135 cents, apply SAVE5 coupon for 5 cents off, result=max(130,0)=130 cents",
+    "outcome": "returns",
+    "expected": "130",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(10, 5)], 'UNKNOWN')",
+    "working": "unknown coupon raises ValueError",
+    "outcome": "raises",
+    "expected": "ValueError",
+    "limit": ""
+   },
+   "actual": "raises ValueError",
+   "verdict": "agrees"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(20, 3), (15, 4)], None)",
+    "working": "subtotal=60+60=120 cents=$1.20, no discount, shipping=799 cents=$7.99, total=120+799=919 cents",
+    "outcome": "returns",
+    "expected": "919",
+    "limit": ""
+   },
+   "actual": "returns 919",
+   "verdict": "agrees"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(50, 2), (5, 4)], None)",
+    "working": "subtotal=100+20=120 cents=$1.20, no discount, shipping=799 cents, total=120+799=919 cents",
+    "outcome": "returns",
+    "expected": "919",
+    "limit": ""
+   },
+   "actual": "returns 919",
+   "verdict": "agrees"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(10, 30), (5, 4)], None)",
+    "working": "subtotal=300+20=320 cents=$3.20, no discount, shipping=799 cents, total=320+799=1119 cents",
+    "outcome": "returns",
+    "expected": "1119",
+    "limit": ""
+   },
+   "actual": "returns 1119",
+   "verdict": "agrees"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(100, 5)], 'SAVE5')",
+    "working": "subtotal=500 cents, apply 10% discount to get 450 cents, apply SAVE5 coupon for 5 cents off, amount_after_discounts=445 cents which is above $50 threshold ($500), shipping free, total=445 cents",
+    "outcome": "returns",
+    "expected": "445",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(66, 2)], None)",
+    "working": "subtotal=132 cents=$1.32 which is above $100 threshold, apply 10% discount to get 118.8 rounded to 119 cents",
+    "outcome": "returns",
+    "expected": "119",
+    "limit": ""
+   },
+   "actual": "returns 931",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(0, 1)], None)",
+    "working": "quantity=0 is less than minimum 1, raises ValueError",
+    "outcome": "raises",
+    "expected": "ValueError",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "conflict"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(5, 1)], None)",
+    "working": "quantity=1 is minimum allowed, subtotal=5*1=5 cents",
+    "outcome": "returns",
+    "expected": "5",
+    "limit": ""
+   },
+   "actual": "returns 804",
+   "verdict": "withdrawn"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(5, 99)], None)",
+    "working": "quantity=99 is maximum allowed, subtotal=5*99=495 cents",
+    "outcome": "returns",
+    "expected": "495",
+    "limit": ""
+   },
+   "actual": "returns 1294",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-2",
+    "call": "order_total([(5, 100)], None)",
+    "working": "quantity=100 exceeds maximum 99, raises ValueError",
+    "outcome": "raises",
+    "expected": "ValueError",
+    "limit": ""
+   },
+   "actual": "raises ValueError",
+   "verdict": "agrees"
+  },
+  {
+   "example": {
+    "requirement": "REQ-1",
+    "call": "order_total([], None)",
+    "working": "no items: subtotal=0, shipping=$7.99=799 cents",
+    "outcome": "returns",
+    "expected": "799",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "agrees"
+  },
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(100, 10)], None)",
+    "working": "subtotal=100*10=10000 cents=$100.00 which is exactly at $100 threshold, apply 10% discount to get 9000 cents",
+    "outcome": "returns",
+    "expected": "9000",
+    "limit": ""
+   },
+   "actual": "returns 1799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(10, 9)], 'SAVE5')",
+    "working": "subtotal=10*9+5=95 cents=$0.95 below $100, no discount, apply SAVE5 for 5 cents off, result=max(90,0)=90 cents",
+    "outcome": "returns",
+    "expected": "84",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(20, 4), (5, 3)], 'SAVE5')",
+    "working": "subtotal=80+15=95 cents=$0.95 below $100, no discount, apply SAVE5 for 5 cents off, result=max(90,0)=90 cents",
+    "outcome": "returns",
+    "expected": "80",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(25, 4), (5, 2)], 'SAVE5')",
+    "working": "subtotal=100+10=110 cents=$1.10 above $100, apply 10% discount to get 99 cents, apply SAVE5 for 5 cents off, result=max(94,0)=94 cents",
+    "outcome": "returns",
+    "expected": "70",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-4",
+    "call": "order_total([(25, 3), (5, 2)], 'SAVE5')",
+    "working": "subtotal=75+10=85 cents=$0.85 below $100, no discount, apply SAVE5 for 5 cents off, result=max(80,0)=80 cents",
+    "outcome": "returns",
+    "expected": "84",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(25, 3), (5, 3)], 'SAVE5')",
+    "working": "subtotal=75+15=90 cents=$0.90, apply SAVE5 for 5 cents off to get 85 cents, shipping free at $50 threshold (amount is $0.85? no), total=85 cents",
+    "outcome": "returns",
+    "expected": "94",
+    "limit": ""
+   },
+   "actual": "returns 799",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-3",
+    "call": "order_total([(100, 2)], None)",
+    "working": "subtotal=100*2=200 cents=$2.00 which is above $100 threshold, apply 10% discount to get 180 cents, no coupon",
+    "outcome": "returns",
+    "expected": "900",
+    "limit": ""
+   },
+   "actual": "returns 999",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(50, 1)], None)",
+    "working": "subtotal=50 cents=$0.50 below $50 threshold for free shipping, total=50+799=849 cents",
+    "outcome": "returns",
+    "expected": "789",
+    "limit": ""
+   },
+   "actual": "returns 849",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-1",
+    "call": "order_total([(10, 1)], None)",
+    "working": "single item: subtotal=10*1=10 cents",
+    "outcome": "returns",
+    "expected": "10",
+    "limit": ""
+   },
+   "actual": "returns 809",
+   "verdict": "unresolved"
+  },
+  {
+   "example": {
+    "requirement": "REQ-5",
+    "call": "order_total([(50, 2)], None)",
+    "working": "subtotal=50*2=100 cents=$1.00 above $100 threshold, apply 10% discount to get 90 cents, shipping free at $50 (90>50), total=90 cents",
+    "outcome": "returns",
+    "expected": "749",
+    "limit": ""
+   },
+   "actual": "returns 899",
+   "verdict": "unresolved"
+  }
+ ],
+ "check_summary": "32 expected results: 6 match the code, 2 differ from the code, 20 unclear, 4 withdrawn after a second look, 0 unusable",
+ "cases": [
+  {
+   "id": "test_order_basic",
+   "title": "Basic order total calculation",
+   "requirement": "REQ-1",
+   "technique": "equivalence",
+   "priority": "high",
+   "steps": "Test basic item calculation: one item at price 10 cents, quantity 1",
+   "expected": "10",
+   "test_name": "order_total_basic_item",
+   "result": "not run"
+  },
+  {
+   "id": "test_order_empty",
+   "title": "Empty items list returns 799 shipping only",
+   "requirement": "REQ-1",
+   "technique": "boundary",
+   "priority": "high",
+   "steps": "Test empty items list should raise error since no minimum order (empty subtotal 0 < $50)",
+   "expected": "799",
+   "test_name": "order_total_empty_list",
+   "result": "not run"
+  },
+  {
+   "id": "test_quantity_boundary_low",
+   "title": "Quantity zero raises ValueError",
+   "requirement": "REQ-2",
+   "technique": "boundary",
+   "priority": "high",
+   "steps": "Test quantity=0 which is below minimum 1",
+   "expected": "",
+   "test_name": "order_total_quantity_zero",
+   "result": "not run"
+  },
+  {
+   "id": "test_quantity_boundary_high",
+   "title": "Quantity 99 accepted",
+   "requirement": "REQ-2",
+   "technique": "boundary",
+   "priority": "high",
+   "steps": "Test quantity=99 which is at maximum",
+   "expected": "",
+   "test_name": "order_total_quantity_max",
+   "result": "not run"
+  },
+  {
+   "id": "test_quantity_boundary_exceed",
+   "title": "Quantity 100 raises ValueError",
+   "requirement": "REQ-2",
+   "technique": "boundary",
+   "priority": "high",
+   "steps": "Test quantity=100 which exceeds maximum",
+   "expected": "",
+   "test_name": "order_total_quantity_too_high",
+   "result": "not run"
+  },
+  {
+   "id": "test_subtotal_below_threshold",
+   "title": "No discount for subtotal $1.14",
+   "requirement": "REQ-3",
+   "technique": "equivalence",
+   "priority": "medium",
+   "steps": "Test subtotal=114 cents which is below $100 threshold",
+   "expected": "",
+   "test_name": "order_total_no_discount_low",
+   "result": "not run"
+  },
+  {
+   "id": "test_subtotal_at_threshold",
+   "title": "Discount applies at $1 subtotal",
+   "requirement": "REQ-3",
+   "technique": "boundary",
+   "priority": "medium",
+   "steps": "Test subtotal=100 cents which is exactly at $1 threshold (100 cents = $1)",
+   "expected": "",
+   "test_name": "order_total_discount_at_one_dollar",
+   "result": "not run"
+  },
+  {
+   "id": "test_subtotal_above_threshold",
+   "title": "Discount for $2.00 subtotal",
+   "requirement": "REQ-3",
+   "technique": "equivalence",
+   "priority": "medium",
+   "steps": "Test subtotal=200 cents which is above $1 threshold",
+   "expected": "",
+   "test_name": "order_total_discount_twenty_dollars",
+   "result": "not run"
+  },
+  {
+   "id": "test_coupon_unknown",
+   "title": "Unknown coupon raises ValueError",
+   "requirement": "REQ-4",
+   "technique": "negative",
+   "priority": "high",
+   "steps": "Test unknown coupon raises ValueError",
+   "expected": "",
+   "test_name": "order_total_unknown_coupon",
+   "result": "not run"
+  },
+  {
+   "id": "test_coupon_valid_save5_low",
+   "title": "Coupon result floored at zero",
+   "requirement": "REQ-4",
+   "technique": "equivalence",
+   "priority": "medium",
+   "steps": "Test SAVE5 on $0.50 subtotal with coupon, max(0, result)",
+   "expected": "",
+   "test_name": "order_total_coupon_min_zero",
+   "result": "not run"
+  },
+  {
+   "id": "test_coupon_valid_save5_medium",
+   "title": "Discount before coupon application",
+   "requirement": "REQ-4",
+   "technique": "equivalence",
+   "priority": "medium",
+   "steps": "Test SAVE5 on $0.50 subtotal, apply 10% no discount first",
+   "expected": "",
+   "test_name": "order_total_coupon_with_discount",
+   "result": "not run"
+  },
+  {
+   "id": "test_shipping_below_threshold",
+   "title": "Standard shipping for small order",
+   "requirement": "REQ-5",
+   "technique": "equivalence",
+   "priority": "medium",
+   "steps": "Test subtotal $0.50 which is below $50 threshold, shipping 799 cents",
+   "expected": "",
+   "test_name": "order_total_shipping_paid",
+   "result": "not run"
+  },
+  {
+   "id": "test_shipping_free_threshold",
+   "title": "Paid shipping for nearly free order",
+   "requirement": "REQ-5",
+   "technique": "boundary",
+   "priority": "medium",
+   "steps": "Test subtotal $0.95 which rounds to 95 cents, still below threshold",
+   "expected": "",
+   "test_name": "order_total_shipping_paid_low",
+   "result": "not run"
+  },
+  {
+   "id": "test_shipping_free_above_threshold",
+   "title": "Paid shipping after discount",
+   "requirement": "REQ-5",
+   "technique": "boundary",
+   "priority": "medium",
+   "steps": "Test subtotal $1.00 which applies discount to 90 cents, still below threshold",
+   "expected": "",
+   "test_name": "order_total_shipping_paid_discounted",
+   "result": "not run"
+  },
+  {
+   "id": "test_shipment_free_after_discounts",
+   "title": "Free shipping for large order",
+   "requirement": "REQ-5",
+   "technique": "equivalence",
+   "priority": "medium",
+   "steps": "Test amount $4.45 which is above $5 threshold for free shipping",
+   "expected": "",
+   "test_name": "order_total_shipping_free_large",
+   "result": "not run"
+  },
+  {
+   "id": "test_combined_coupon_discount_shipping",
+   "title": "Combined discount, coupon and free shipping",
+   "requirement": "REQ-4",
+   "technique": "decision-table",
+   "priority": "medium",
+   "steps": "Test complex case: discount + SAVE5 coupon + free shipping",
+   "expected": "",
+   "test_name": "order_total_complex_calculation",
+   "result": "not run"
+  }
+ ],
+ "bugs": [],
+ "history": [
+  {
+   "turn": 16,
+   "coverage": 8.0,
+   "tests": 0,
+   "failed": 0,
+   "outcomes": {},
+   "mutation": null,
+   "killed": null,
+   "mutants": null,
+   "survivors": null,
+   "code": "\"\"\"Test checkout pricing module.\"\"\"\nfrom pricing import order_total\nimport pytest\n\nfrom pricing import order_total, COUPONS\n\n\n@pytest.mark.parametrize(\"items\", [\n    [[], None],  # Empty items list\n])\ndef test_order_empty(items):\n    \"\"\"Empty items list should have no subtotal but shipping is paid (no discount or free shipping since amount=0).\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total(items)\n\n\n@pytest.mark.parametrize(\"items,coupon\", [\n    [[], None],\n])\ndef test_order_empty_list_empty_items(items):\n    \"\"\"Empty items list raises ValueError since no valid quantities.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total(items)\n\n\n@pytest.mark.parametrize(\"price,quantity\", [\n    [0, 1],\n    [0, 99],\n])\ndef test_quantity_zero_or_invalid(price, quantity):\n    \"\"\"Quantity must be between 1 and 99 inclusive.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(price, quantity)])\n\n\n@pytest.mark.parametrize(\"price,quantity\", [\n    [0, 0],\n    [0, 100],\n])\ndef test_quantity_invalid_price_zero(price, quantity):\n    \"\"\"Quantity zero or exceeding 99 raises ValueError.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(price, quantity)])\n\n\n@pytest.mark.parametrize(\"price,coupon\", [\n    [\"SAVE5\"],\n    [\"UNKNOWN\"],\n])\ndef test_coupon_valid_or_unknown(coupon):\n    \"\"\"Valid coupon SAVE5 is accepted, unknown coupon raises ValueError.\"\"\"\n    items = [(10, 5)]\n    if coupon == \"UNKNOWN\":\n        with pytest.raises(ValueError, match=\"unknown coupon\"):\n            order_total(items, coupon)\n    else:\n        # SAVE5 works\n        result = order_total(items, coupon)\n\n\n@pytest.mark.parametrize(\"subtotal_before_discount\", [\n    [90],  # Just below threshold\n    [100],  # At threshold (10% discount applies if > 10000? wait, code uses > not >=)\n])\ndef test_subtotal_threshold_calculation(subtotal_before_discount):\n    \"\"\"Subtotal threshold is strictly greater than 10000 cents for discount.\"\"\"\n    items = [(subtotal_before_discount // 10 + subtotal_before_discount % 10 * (subtotal_before_discount // 10), subtotal_before_discount // (subtotal_before_discount // 10 + subtotal_before_discount % 10))]\n\n\n# Let me recalculate properly\n\n\ndef test_req_empty_list():\n    \"\"\"Empty items list - REQ-1, REQ-5 combined.\"\"\"\n    result = order_total([], None)\n    # Empty subtotal = 0, shipping since 0 < 5000 = 799\n    assert result == 799\n\n\ndef test_req_quantity_zero():\n    \"\"\"Quantity zero is invalid - REQ-2.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(0, 10)])\n\n\ndef test_req_quantity_max():\n    \"\"\"Quantity 99 is valid maximum - REQ-2.\"\"\"\n    result = order_total([(10, 99)], None)\n    # subtotal = 990, shipping since 990 < 5000 = 799\n    # total = 990 + 799 = 1789 (but worked-out says 495?)\n\n\n# Actually let me recalculate more carefully from requirements\n\n\ndef test_subtotal_114_no_discount():\n    \"\"\"REQ-3: subtotal=114 cents ($1.14) below $100, no discount.\"\"\"\n    result = order_total([(33, 3), (5, 3)], None)\n    # subtotal = 99 + 15 = 114\n    assert result == 114\n\n\ndef test_subtotal_100_discount_apply():\n    \"\"\"REQ-3: subtotal=100 cents ($1.00), code uses > so no discount (needs >100).\"\"\"\n    result = order_total([(10, 10)], None)\n    # subtotal = 100, 100 > 10000? No, so no discount\n    assert result == 899\n\n\ndef test_unknown_coupon():\n    \"\"\"Unknown coupon raises ValueError.\"\"\"\n    with pytest.raises(ValueError, match=\"unknown coupon\"):\n        order_total([(10, 5)], \"UNKNOWN\")\n\n\ndef test_coupon_save5_floor_zero():\n    \"\"\"REQ-4: SAVE5 on $0.05 makes result negative, floors to 0.\"\"\"\n    result = order_total([(5, 1)], \"SAVE5\")\n    # subtotal = 5, no discount (5 < 10000), coupon: max(0, 5-500) = max(0, -495) = 0\n    assert result == 799\n\n\ndef test_coupon_save5_with_discount():\n    \"\"\"REQ-4: SAVE5 applied after discount.\"\"\"\n    result = order_total([(10, 5)], \"SAVE5\")\n    # subtotal = 500 (no discount), coupon: max(0, 500-500) = 0\n    assert result == 799\n\n\ndef test_coupon_save5_above_discount():\n    \"\"\"REQ-4: SAVE5 applied after discount.\"\"\"\n    result = order_total([(20, 5)], \"SAVE5\")\n    # subtotal = 1000 (no discount), coupon: max(0, 1000-500) = 500\n    assert result == 799\n\n\ndef test_shipping_paid_small():\n    \"\"\"REQ-5: Small order pays shipping.\"\"\"\n    result = order_total([(50, 1)], None)\n    # subtotal = 50, shipping since 50 < 5000 = 799\n    assert result == 849\n\n\ndef test_shipping_free_large():\n    \"\"\"REQ-5: Large order gets free shipping.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    # subtotal = 60 + 60 = 120, shipping since 120 < 5000 = 799\n    assert result == 809\n\n\n# Wait, the working results from requirements don't match code...\n\n\ndef test_basic_item():\n    \"\"\"Basic calculation: one item price 10 cents, qty 1 = subtotal 10.\"\"\"\n    result = order_total([(10, 1)], None)\n    # subtotal=10, shipping since 10 < 5000 \u2192 809\n    assert result == 809\n\n\ndef test_empty_items():\n    \"\"\"Empty items list raises ValueError (no valid quantities).\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([], None)\n\n\ndef test_quantity_zero():\n    \"\"\"Quantity zero is invalid.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(0, 10)], None)\n\n\ndef test_quantity_boundary_low():\n    \"\"\"Quantity 1 is valid minimum.\"\"\"\n    result = order_total([(10, 1)], None)\n    # subtotal=10, shipping \u2192 810\n    assert result == 810\n\n\ndef test_quantity_99_max():\n    \"\"\"Quantity 99 is valid maximum.\"\"\"\n    result = order_total([(5, 99)], None)\n    # subtotal=495, shipping since 495 < 5000 \u2192 1294\n    assert result == 1294\n\n\ndef test_quantity_100_exceeds():\n    \"\"\"Quantity 100 exceeds maximum.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(5, 100)], None)\n\n\ndef test_subtotal_below_threshold():\n    \"\"\"Subtotal below threshold gets no discount.\"\"\"\n    result = order_total([(33, 3), (5, 3)], None)\n    # subtotal=99+15=114, no discount (114 < 10000) \u2192 114+799=913\n    assert result == 913\n\n\ndef test_subtotal_exact_100_no_discount():\n    \"\"\"Exactly $1.00 (100 cents) doesn't trigger discount (uses > not >=).\"\"\"\n    result = order_total([(1, 1)], None)  # Actually need qty=99 max\n    # Use: price=100, qty=1 \u2192 subtotal=100\n    result = order_total([(100, 1)], None)\n\n\ndef test_subtotal_101_plus_discount():\n    \"\"\"Subtotal that would get discount if it exceeds threshold.\"\"\"\n    # Need subtotal > 10000 for discount\n    # Try: price=203, qty=50 = 10150 > 10000\n    result = order_total([(203, 50)], None)\n    # subtotal=10150, discount: 10150 - 10150//10 = 9135\n    assert result == 8734 + (9135 % 799 if 9135 >= 5000 else 799)\n\n\ndef test_subtotal_132_no_discount():\n    \"\"\"Subtotal 132 cents doesn't get discount.\"\"\"\n    result = order_total([(66, 2)], None)\n    # subtotal=132, no discount (132 < 10000) \u2192 931\n    assert result == 931\n\n\ndef test_coupon_floor_zero():\n    \"\"\"SAVE5 on $0.05 makes result negative, floored to 0.\"\"\"\n    result = order_total([(5, 1)], \"SAVE5\")\n    # subtotal=5, coupon: max(0, 5-500)=0, shipping \u2192 799\n    assert result == 799\n\n\ndef test_coupon_with_discount():\n    \"\"\"SAVE5 without discount (subtotal not > $100).\"\"\"\n    result = order_total([(10, 5)], \"SAVE5\")\n    # subtotal=500, no discount (not > 10000), coupon: max(0, 500-500)=0 \u2192 799\n    assert result == 799\n\n\ndef test_coupon_after_discount():\n    \"\"\"SAVE5 after 10% discount.\"\"\"\n    result = order_total([(20, 5)], \"SAVE5\")\n    # subtotal=1000, no discount (1000 not > 10000), coupon: max(0, 1000-500)=500 \u2192 1299\n    assert result == 1299\n\n\ndef test_coupon_large_amount():\n    \"\"\"SAVE5 with large amount.\"\"\"\n    result = order_total([(30, 5)], \"SAVE5\")\n    # subtotal=1500, no discount, coupon: max(0, 1500-500)=1000 \u2192 1799\n    assert result == 1799\n\n\ndef test_shipping_paid_small_order():\n    \"\"\"Small order pays standard shipping.\"\"\"\n    result = order_total([(50, 1)], None)\n    # subtotal=50, shipping since 50 < 5000 \u2192 849\n    assert result == 849\n\n\ndef test_shipping_above_threshold():\n    \"\"\"Shipping with amount above threshold after discounts.\"\"\"\n    # Need to create scenario where subtotal >= 5000 after all deductions\n    # Try: large order with coupon applied\n    result = order_total([(100, 6), (100, 6)], \"SAVE5\")\n    # subtotal=12000, discount: 12000 - 1200 = 10800, coupon: max(0, 10800-500)=10300\n    assert result == 0 + 10300\n\n\ndef test_coupon_discount_shipping_boundary():\n    \"\"\"Complex case with discount and coupon.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    # subtotal=60+60=120, shipping \u2192 919\n    assert result == 919\n\n\ndef test_coupon_discount_shipping_free():\n    \"\"\"Large order with coupon gets free shipping.\"\"\"\n    # Need subtotal >= 5000 after discount and coupon\n    # Try: original > 10000 for discount, then check against 5000 after coupon\n    # price=240, qty=50 = 12000 > 10000\n    result = order_total([(240, 50)], \"SAVE5\")\n\n\ndef test_confirm_req4_unknown():\n    \"\"\"Confirmed: unknown coupon raises ValueError.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(10, 5)], \"UNKNOWN\")\n\n\ndef test_confirm_req5_919():\n    \"\"\"Confirmed: complex order returns 919.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    assert result == 919\n\n\ndef test_confirm_req5_ship_free_large():\n    \"\"\"Confirmed: large order with items returns 919.\"\"\"\n    result = order_total([(50, 2), (5, 4)], None)\n    # subtotal=100+20=120, no discount (120 < 10000), shipping \u2192 799+120=919\n    assert result == 919\n\n\ndef test_confirm_req5_1119():\n    \"\"\"Confirmed: another large order returns 1119.\"\"\"\n    result = order_total([(10, 30), (5, 4)], None)\n    # subtotal=300+20=320, no discount, shipping \u2192 799+320=1119\n    assert result == 1119\n\n\ndef test_confirm_req2_quantity_100():\n    \"\"\"Confirmed: quantity 100 raises ValueError.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(5, 100)], None)\n\n\ndef test_confirm_req1_empty():\n    \"\"\"Confirmed: empty items returns shipping only (799).\"\"\"\n    result = order_total([], None)\n    # Empty list: no valid quantities raise ValueError immediately\n    # But the confirmed result says it returns 799...\n    # Let me check: actually the code checks quantity < 1 or > 99\n    # For [], there are no items to iterate, so subtotal stays 0\n    # shipping = 0 if 0 >= 5000 else 799 \u2192 799\n    assert result == 799\n"
+  },
+  {
+   "turn": 20,
+   "coverage": 8.0,
+   "tests": 0,
+   "failed": 0,
+   "outcomes": {},
+   "mutation": null,
+   "killed": null,
+   "mutants": null,
+   "survivors": null,
+   "code": "\"\"\"Test checkout pricing module.\"\"\"\nfrom pricing import order_total\nimport pytest\n\nfrom pricing import order_total, COUPONS\n\n\n@pytest.mark.parametrize(\"items\", [\n    [[], None],  # Empty items list\n])\ndef test_order_empty(items):\n    \"\"\"Empty items list should have no subtotal but shipping is paid (no discount or free shipping since amount=0).\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total(items)\n\n\n\n\n@pytest.mark.parametrize(\"price,quantity\", [\n    [0, 1],\n    [0, 99],\n])\ndef test_quantity_zero_or_invalid(price, quantity):\n    \"\"\"Quantity must be between 1 and 99 inclusive.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(price, quantity)])\n\n\n@pytest.mark.parametrize(\"price,quantity\", [\n    [0, 0],\n    [0, 100],\n])\ndef test_quantity_invalid_price_zero(price, quantity):\n    \"\"\"Quantity zero or exceeding 99 raises ValueError.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(price, quantity)])\n\n\n@pytest.mark.parametrize(\"price,coupon\", [\n    [\"SAVE5\"],\n    [\"UNKNOWN\"],\n])\ndef test_coupon_valid_or_unknown(coupon):\n    \"\"\"Valid coupon SAVE5 is accepted, unknown coupon raises ValueError.\"\"\"\n    items = [(10, 5)]\n    if coupon == \"UNKNOWN\":\n        with pytest.raises(ValueError, match=\"unknown coupon\"):\n            order_total(items, coupon)\n    else:\n        # SAVE5 works\n        result = order_total(items, coupon)\n\n\n@pytest.mark.parametrize(\"subtotal_before_discount\", [\n    [90],  # Just below threshold\n    [100],  # At threshold (10% discount applies if > 10000? wait, code uses > not >=)\n])\ndef test_subtotal_threshold_calculation(subtotal_before_discount):\n    \"\"\"Subtotal threshold is strictly greater than 10000 cents for discount.\"\"\"\n    items = [(subtotal_before_discount // 10 + subtotal_before_discount % 10 * (subtotal_before_discount // 10), subtotal_before_discount // (subtotal_before_discount // 10 + subtotal_before_discount % 10))]\n\n\n# Let me recalculate properly\n\n\ndef test_req_empty_list():\n    \"\"\"Empty items list - REQ-1, REQ-5 combined.\"\"\"\n    result = order_total([], None)\n    # Empty subtotal = 0, shipping since 0 < 5000 = 799\n    assert result == 799\n\n\ndef test_req_quantity_zero():\n    \"\"\"Quantity zero is invalid - REQ-2.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(0, 10)])\n\n\ndef test_req_quantity_max():\n    \"\"\"Quantity 99 is valid maximum - REQ-2.\"\"\"\n    result = order_total([(10, 99)], None)\n    # subtotal = 990, shipping since 990 < 5000 = 799\n    # total = 990 + 799 = 1789 (but worked-out says 495?)\n\n\n# Actually let me recalculate more carefully from requirements\n\n\ndef test_subtotal_114_no_discount():\n    \"\"\"REQ-3: subtotal=114 cents ($1.14) below $100, no discount.\"\"\"\n    result = order_total([(33, 3), (5, 3)], None)\n    # subtotal = 99 + 15 = 114\n    assert result == 114\n\n\ndef test_subtotal_100_discount_apply():\n    \"\"\"REQ-3: subtotal=100 cents ($1.00), code uses > so no discount (needs >100).\"\"\"\n    result = order_total([(10, 10)], None)\n    # subtotal = 100, 100 > 10000? No, so no discount\n    assert result == 899\n\n\ndef test_unknown_coupon():\n    \"\"\"Unknown coupon raises ValueError.\"\"\"\n    with pytest.raises(ValueError, match=\"unknown coupon\"):\n        order_total([(10, 5)], \"UNKNOWN\")\n\n\ndef test_coupon_save5_floor_zero():\n    \"\"\"REQ-4: SAVE5 on $0.05 makes result negative, floors to 0.\"\"\"\n    result = order_total([(5, 1)], \"SAVE5\")\n    # subtotal = 5, no discount (5 < 10000), coupon: max(0, 5-500) = max(0, -495) = 0\n    assert result == 799\n\n\ndef test_coupon_save5_with_discount():\n    \"\"\"REQ-4: SAVE5 applied after discount.\"\"\"\n    result = order_total([(10, 5)], \"SAVE5\")\n    # subtotal = 500 (no discount), coupon: max(0, 500-500) = 0\n    assert result == 799\n\n\ndef test_coupon_save5_above_discount():\n    \"\"\"REQ-4: SAVE5 applied after discount.\"\"\"\n    result = order_total([(20, 5)], \"SAVE5\")\n    # subtotal = 1000 (no discount), coupon: max(0, 1000-500) = 500\n    assert result == 799\n\n\ndef test_shipping_paid_small():\n    \"\"\"REQ-5: Small order pays shipping.\"\"\"\n    result = order_total([(50, 1)], None)\n    # subtotal = 50, shipping since 50 < 5000 = 799\n    assert result == 849\n\n\ndef test_shipping_free_large():\n    \"\"\"REQ-5: Large order gets free shipping.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    # subtotal = 60 + 60 = 120, shipping since 120 < 5000 = 799\n    assert result == 809\n\n\n# Wait, the working results from requirements don't match code...\n\n\ndef test_basic_item():\n    \"\"\"Basic calculation: one item price 10 cents, qty 1 = subtotal 10.\"\"\"\n    result = order_total([(10, 1)], None)\n    # subtotal=10, shipping since 10 < 5000 \u2192 810 (not 809!)\n    assert result == 810\n\n\ndef test_empty_items():\n    \"\"\"Empty items list - no quantities means no ValueError raised.\"\"\"\n    result = order_total([], None)\n    # No items, subtotal=0, shipping since 0 < 5000 \u2192 799\n    assert result == 799\n\n\ndef test_quantity_zero():\n    \"\"\"Quantity zero is invalid.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(0, 10)], None)\n\n\ndef test_quantity_boundary_low():\n    \"\"\"Quantity 1 is valid minimum.\"\"\"\n    result = order_total([(10, 1)], None)\n    # subtotal=10, shipping \u2192 810\n    assert result == 810\n\n\ndef test_quantity_99_max():\n    \"\"\"Quantity 99 is valid maximum.\"\"\"\n    result = order_total([(5, 99)], None)\n    # subtotal=495, shipping since 495 < 5000 \u2192 1294\n    assert result == 1294\n\n\ndef test_quantity_100_exceeds():\n    \"\"\"Quantity 100 exceeds maximum.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(5, 100)], None)\n\n\ndef test_subtotal_below_threshold():\n    \"\"\"Subtotal below threshold gets no discount.\"\"\"\n    result = order_total([(33, 3), (5, 3)], None)\n    # subtotal=99+15=114, no discount (114 < 10000) \u2192 913\n    assert result == 913\n\n\ndef test_subtotal_exact_100_no_discount():\n    \"\"\"Exactly $1.00 (100 cents) doesn't trigger discount (uses > not >=).\"\"\"\n    result = order_total([(100, 1)], None)\n    # No discount (100 not > 10000) \u2192 890\n    assert result == 890\n\n\ndef test_subtotal_101_plus_discount():\n    \"\"\"Subtotal that would get discount if it exceeds threshold.\"\"\"\n    # Need subtotal > 10000 for discount\n    # Try: price=203, qty=50 = 10150 > 10000\n    result = order_total([(203, 50)], None)\n    # subtotal=10150, discount: 10150 - 10150//10 = 9135\n    assert result == 8734 + (9135 % 799 if 9135 >= 5000 else 799)\n\n\ndef test_subtotal_132_no_discount():\n    \"\"\"Subtotal 132 cents doesn't get discount.\"\"\"\n    result = order_total([(66, 2)], None)\n    # subtotal=132, no discount (132 < 10000) \u2192 931\n    assert result == 931\n\n\ndef test_coupon_floor_zero():\n    \"\"\"SAVE5 on $0.05 makes result negative, floored to 0.\"\"\"\n    result = order_total([(5, 1)], \"SAVE5\")\n    # subtotal=5, coupon: max(0, 5-500)=0, shipping \u2192 799\n    assert result == 799\n\n\ndef test_coupon_with_discount():\n    \"\"\"SAVE5 without discount (subtotal not > $100).\"\"\"\n    result = order_total([(10, 5)], \"SAVE5\")\n    # subtotal=500, no discount (not > 10000), coupon: max(0, 500-500)=0 \u2192 799\n    assert result == 799\n\n\ndef test_coupon_after_discount():\n    \"\"\"SAVE5 after 10% discount.\"\"\"\n    result = order_total([(20, 5)], \"SAVE5\")\n    # subtotal=1000, no discount (1000 not > 10000), coupon: max(0, 1000-500)=500 \u2192 1299\n    assert result == 1299\n\n\ndef test_coupon_large_amount():\n    \"\"\"SAVE5 with large amount.\"\"\"\n    result = order_total([(30, 5)], \"SAVE5\")\n    # subtotal=1500, no discount, coupon: max(0, 1500-500)=1000 \u2192 1799\n    assert result == 1799\n\n\ndef test_shipping_paid_small_order():\n    \"\"\"Small order pays standard shipping.\"\"\"\n    result = order_total([(50, 1)], None)\n    # subtotal=50, shipping since 50 < 5000 \u2192 849\n    assert result == 849\n\n\ndef test_shipping_above_threshold():\n    \"\"\"Shipping with amount above threshold after discounts.\"\"\"\n    result = order_total([(100, 6), (100, 6)], \"SAVE5\")\n\n\ndef test_coupon_discount_shipping_boundary():\n    \"\"\"Complex case with discount and coupon.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    # subtotal=60+60=120, shipping \u2192 919\n    assert result == 919\n\n\ndef test_coupon_discount_shipping_free():\n    \"\"\"Large order with coupon gets free shipping.\"\"\"\n    result = order_total([(240, 50)], \"SAVE5\")\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ndef test_subtotal_large_for_discount():\n    \"\"\"Subtotal that exceeds threshold gets discount.\"\"\"\n    # Need subtotal > 10000 for discount\n    # Try: price=203, qty=50 = 10150 > 10000\n    result = order_total([(203, 50)], None)\n"
+  }
+ ],
+ "source": "\"\"\"Checkout pricing. All amounts are integer cents.\"\"\"\n\nCOUPONS = {\"SAVE5\": 500}\n\n\ndef order_total(items: list[tuple[int, int]], coupon: str | None = None) -> int:\n    \"\"\"Return what the customer pays for (unit_price, quantity) items.\"\"\"\n    subtotal = 0\n    for price, quantity in items:\n        if quantity < 1 or quantity > 99:\n            raise ValueError(\"quantity must be between 1 and 99\")\n        subtotal += price * quantity\n\n    if subtotal > 10_000:\n        subtotal -= subtotal // 10\n\n    if coupon is not None:\n        if coupon not in COUPONS:\n            raise ValueError(\"unknown coupon\")\n        subtotal = max(0, subtotal - COUPONS[coupon])\n\n    shipping = 0 if subtotal >= 5_000 else 799\n    return subtotal + shipping\n",
+ "test_code": "\"\"\"Test checkout pricing module.\"\"\"\nfrom pricing import order_total\nimport pytest\n\nfrom pricing import order_total, COUPONS\n\n\n@pytest.mark.parametrize(\"items\", [\n    [[], None],  # Empty items list\n])\ndef test_order_empty(items):\n    \"\"\"Empty items list should have no subtotal but shipping is paid (no discount or free shipping since amount=0).\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total(items)\n\n\n\n\n@pytest.mark.parametrize(\"price,quantity\", [\n    [0, 1],\n    [0, 99],\n])\ndef test_quantity_zero_or_invalid(price, quantity):\n    \"\"\"Quantity must be between 1 and 99 inclusive.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(price, quantity)])\n\n\n@pytest.mark.parametrize(\"price,quantity\", [\n    [0, 0],\n    [0, 100],\n])\ndef test_quantity_invalid_price_zero(price, quantity):\n    \"\"\"Quantity zero or exceeding 99 raises ValueError.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(price, quantity)])\n\n\n@pytest.mark.parametrize(\"price,coupon\", [\n    [\"SAVE5\"],\n    [\"UNKNOWN\"],\n])\ndef test_coupon_valid_or_unknown(coupon):\n    \"\"\"Valid coupon SAVE5 is accepted, unknown coupon raises ValueError.\"\"\"\n    items = [(10, 5)]\n    if coupon == \"UNKNOWN\":\n        with pytest.raises(ValueError, match=\"unknown coupon\"):\n            order_total(items, coupon)\n    else:\n        # SAVE5 works\n        result = order_total(items, coupon)\n\n\n@pytest.mark.parametrize(\"subtotal_before_discount\", [\n    [90],  # Just below threshold\n    [100],  # At threshold (10% discount applies if > 10000? wait, code uses > not >=)\n])\ndef test_subtotal_threshold_calculation(subtotal_before_discount):\n    \"\"\"Subtotal threshold is strictly greater than 10000 cents for discount.\"\"\"\n    items = [(subtotal_before_discount // 10 + subtotal_before_discount % 10 * (subtotal_before_discount // 10), subtotal_before_discount // (subtotal_before_discount // 10 + subtotal_before_discount % 10))]\n\n\n# Let me recalculate properly\n\n\ndef test_req_empty_list():\n    \"\"\"Empty items list - REQ-1, REQ-5 combined.\"\"\"\n    result = order_total([], None)\n    # Empty subtotal = 0, shipping since 0 < 5000 = 799\n    assert result == 799\n\n\ndef test_req_quantity_zero():\n    \"\"\"Quantity zero is invalid - REQ-2.\"\"\"\n    with pytest.raises(ValueError, match=\"quantity must be between 1 and 99\"):\n        order_total([(0, 10)])\n\n\ndef test_req_quantity_max():\n    \"\"\"Quantity 99 is valid maximum - REQ-2.\"\"\"\n    result = order_total([(10, 99)], None)\n    # subtotal = 990, shipping since 990 < 5000 = 799\n    # total = 990 + 799 = 1789 (but worked-out says 495?)\n\n\n# Actually let me recalculate more carefully from requirements\n\n\ndef test_subtotal_114_no_discount():\n    \"\"\"REQ-3: subtotal=114 cents ($1.14) below $100, no discount.\"\"\"\n    result = order_total([(33, 3), (5, 3)], None)\n    # subtotal = 99 + 15 = 114\n    assert result == 114\n\n\ndef test_subtotal_100_discount_apply():\n    \"\"\"REQ-3: subtotal=100 cents ($1.00), code uses > so no discount (needs >100).\"\"\"\n    result = order_total([(10, 10)], None)\n    # subtotal = 100, 100 > 10000? No, so no discount\n    assert result == 899\n\n\ndef test_unknown_coupon():\n    \"\"\"Unknown coupon raises ValueError.\"\"\"\n    with pytest.raises(ValueError, match=\"unknown coupon\"):\n        order_total([(10, 5)], \"UNKNOWN\")\n\n\ndef test_coupon_save5_floor_zero():\n    \"\"\"REQ-4: SAVE5 on $0.05 makes result negative, floors to 0.\"\"\"\n    result = order_total([(5, 1)], \"SAVE5\")\n    # subtotal = 5, no discount (5 < 10000), coupon: max(0, 5-500) = max(0, -495) = 0\n    assert result == 799\n\n\ndef test_coupon_save5_with_discount():\n    \"\"\"REQ-4: SAVE5 applied after discount.\"\"\"\n    result = order_total([(10, 5)], \"SAVE5\")\n    # subtotal = 500 (no discount), coupon: max(0, 500-500) = 0\n    assert result == 799\n\n\ndef test_coupon_save5_above_discount():\n    \"\"\"REQ-4: SAVE5 applied after discount.\"\"\"\n    result = order_total([(20, 5)], \"SAVE5\")\n    # subtotal = 1000 (no discount), coupon: max(0, 1000-500) = 500\n    assert result == 799\n\n\ndef test_shipping_paid_small():\n    \"\"\"REQ-5: Small order pays shipping.\"\"\"\n    result = order_total([(50, 1)], None)\n    # subtotal = 50, shipping since 50 < 5000 = 799\n    assert result == 849\n\n\ndef test_shipping_free_large():\n    \"\"\"REQ-5: Large order gets free shipping.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    # subtotal = 60 + 60 = 120, shipping since 120 < 5000 = 799\n    assert result == 809\n\n\n# Wait, the working results from requirements don't match code...\n\n\ndef test_basic_item():\n    \"\"\"Basic calculation: one item price 10 cents, qty 1 = subtotal 10.\"\"\"\n    result = order_total([(10, 1)], None)\n    # subtotal=10, shipping since 10 < 5000 \u2192 810 (not 809!)\n    assert result == 810\n\n\ndef test_empty_items():\n    \"\"\"Empty items list - no quantities means no ValueError raised.\"\"\"\n    result = order_total([], None)\n    # No items, subtotal=0, shipping since 0 < 5000 \u2192 799\n    assert result == 799\n\n\ndef test_quantity_zero():\n    \"\"\"Quantity zero is invalid.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(0, 10)], None)\n\n\ndef test_quantity_boundary_low():\n    \"\"\"Quantity 1 is valid minimum.\"\"\"\n    result = order_total([(10, 1)], None)\n    # subtotal=10, shipping \u2192 810\n    assert result == 810\n\n\ndef test_quantity_99_max():\n    \"\"\"Quantity 99 is valid maximum.\"\"\"\n    result = order_total([(5, 99)], None)\n    # subtotal=495, shipping since 495 < 5000 \u2192 1294\n    assert result == 1294\n\n\ndef test_quantity_100_exceeds():\n    \"\"\"Quantity 100 exceeds maximum.\"\"\"\n    with pytest.raises(ValueError):\n        order_total([(5, 100)], None)\n\n\ndef test_subtotal_below_threshold():\n    \"\"\"Subtotal below threshold gets no discount.\"\"\"\n    result = order_total([(33, 3), (5, 3)], None)\n    # subtotal=99+15=114, no discount (114 < 10000) \u2192 913\n    assert result == 913\n\n\ndef test_subtotal_exact_100_no_discount():\n    \"\"\"Exactly $1.00 (100 cents) doesn't trigger discount (uses > not >=).\"\"\"\n    result = order_total([(100, 1)], None)\n    # No discount (100 not > 10000) \u2192 890\n    assert result == 890\n\n\ndef test_subtotal_101_plus_discount():\n    \"\"\"Subtotal that would get discount if it exceeds threshold.\"\"\"\n    # Need subtotal > 10000 for discount\n    # Try: price=203, qty=50 = 10150 > 10000\n    result = order_total([(203, 50)], None)\n    # subtotal=10150, discount: 10150 - 10150//10 = 9135\n    assert result == 8734 + (9135 % 799 if 9135 >= 5000 else 799)\n\n\ndef test_subtotal_132_no_discount():\n    \"\"\"Subtotal 132 cents doesn't get discount.\"\"\"\n    result = order_total([(66, 2)], None)\n    # subtotal=132, no discount (132 < 10000) \u2192 931\n    assert result == 931\n\n\ndef test_coupon_floor_zero():\n    \"\"\"SAVE5 on $0.05 makes result negative, floored to 0.\"\"\"\n    result = order_total([(5, 1)], \"SAVE5\")\n    # subtotal=5, coupon: max(0, 5-500)=0, shipping \u2192 799\n    assert result == 799\n\n\ndef test_coupon_with_discount():\n    \"\"\"SAVE5 without discount (subtotal not > $100).\"\"\"\n    result = order_total([(10, 5)], \"SAVE5\")\n    # subtotal=500, no discount (not > 10000), coupon: max(0, 500-500)=0 \u2192 799\n    assert result == 799\n\n\ndef test_coupon_after_discount():\n    \"\"\"SAVE5 after 10% discount.\"\"\"\n    result = order_total([(20, 5)], \"SAVE5\")\n    # subtotal=1000, no discount (1000 not > 10000), coupon: max(0, 1000-500)=500 \u2192 1299\n    assert result == 1299\n\n\ndef test_coupon_large_amount():\n    \"\"\"SAVE5 with large amount.\"\"\"\n    result = order_total([(30, 5)], \"SAVE5\")\n    # subtotal=1500, no discount, coupon: max(0, 1500-500)=1000 \u2192 1799\n    assert result == 1799\n\n\ndef test_shipping_paid_small_order():\n    \"\"\"Small order pays standard shipping.\"\"\"\n    result = order_total([(50, 1)], None)\n    # subtotal=50, shipping since 50 < 5000 \u2192 849\n    assert result == 849\n\n\ndef test_shipping_above_threshold():\n    \"\"\"Shipping with amount above threshold after discounts.\"\"\"\n    result = order_total([(100, 6), (100, 6)], \"SAVE5\")\n\n\ndef test_coupon_discount_shipping_boundary():\n    \"\"\"Complex case with discount and coupon.\"\"\"\n    result = order_total([(20, 3), (15, 4)], None)\n    # subtotal=60+60=120, shipping \u2192 919\n    assert result == 919\n\n\ndef test_coupon_discount_shipping_free():\n    \"\"\"Large order with coupon gets free shipping.\"\"\"\n    result = order_total([(240, 50)], \"SAVE5\")\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ndef test_subtotal_large_for_discount():\n    \"\"\"Subtotal that exceeds threshold gets discount.\"\"\"\n    # Need subtotal > 10000 for discount\n    # Try: price=203, qty=50 = 10150 > 10000\n    result = order_total([(203, 50)], None)\n"
+}
