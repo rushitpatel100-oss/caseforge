@@ -6,7 +6,6 @@ import time
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import partial
 
 import anthropic
 from anthropic.types.beta import BetaMessage
@@ -166,8 +165,12 @@ def task(ws: Workspace) -> str:
             f"<source>\n{source}\n</source>{known}")
 
 
+def _print(line: str) -> None:
+    print(line, flush=True)  # a run can take hours, so progress must also show in a log file
+
+
 def run(ws: Workspace, model: Model, max_turns: int = 40, max_gate_checks: int = 4,
-        log: Callable[[str], None] = partial(print, flush=True)) -> Result:
+        log: Callable[[str], None] = _print) -> Result:
     result, started, phase = Result(), time.monotonic(), "blind"
 
     def note(kind: str, name: str, detail: str) -> None:

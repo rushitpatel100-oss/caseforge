@@ -99,7 +99,7 @@ FULL_PLAN = [
     _case(3, "REQ-2", "Quantity just outside the limits", "negative", "high",
           "Order quantity -1, 0 and 100", "ValueError", "test_quantity_outside_limits_is_rejected"),
     _case(4, "REQ-3", "Discount just below and above $100.00", "boundary", "high",
-          "Order $99.99, $100.01 and $200.00", "10% off only above the threshold",
+          "Order $99.99, $100.01 and $200.00", "$99.99, $90.01 and $180.00",
           "test_discount_around_the_threshold"),
     _case(5, "REQ-3", "Discount at exactly $100.00", "boundary", "high", "Order $100.00", "$90.00", BUG_TEST),
     _case(6, "REQ-4", "Coupon with the 10% discount", "decision-table", "medium",

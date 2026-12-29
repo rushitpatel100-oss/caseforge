@@ -1,1 +1,25 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"><title>{{TITLE}}</title><style>{{CSS}}</style><body>{{STATUS}} {{VERDICT}} {{ORIGIN}}<script type="application/json" id="data">{{DATA}}</script><script>{{JS}}</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>{{TITLE}}</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top">
+  <div id="brand"></div>
+  <p id="origin">{{ORIGIN}}</p>
+</header>
+<nav id="nav" aria-label="Report sections"></nav>
+<main id="main" tabindex="-1">
+  <noscript><h1>{{VERDICT}}</h1><p>Quality gate: {{STATUS}}. Turn on JavaScript to explore the evidence, or read summary.md and run.json next to this file.</p></noscript>
+</main>
+<div id="tip" role="status" hidden></div>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>{{JS}}</script>
+</body>
+</html>
