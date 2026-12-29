@@ -239,7 +239,8 @@ def _unstable(project: Project, source: str, tests: list[str], timeout: float) -
             raw = _pytest(project.copy(scratch / "p", source), tests, timeout, scratch, reverse=reverse)
         if raw.ok:
             # Backwards fails and forwards passes: the tests depend on each other.
-            return "" if reverse else f"in reverse order, these fail: {first}. Each test must set up what it needs itself"
+            return "" if reverse else (f"in reverse order, these fail: {first}. "
+                                       "Each test must set up what it needs itself")
         if raw.code == 124:
             return "a second run did not finish in time"
         first = ", ".join(raw.of("failed")[:10]) or "the tests"
