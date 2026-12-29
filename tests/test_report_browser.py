@@ -16,6 +16,8 @@ def browser():
         try:
             chromium = p.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         except sync_api.Error as e:
+            if os.environ.get("CASEFORGE_REQUIRE_BROWSER"):
+                raise
             pytest.skip(f"no browser: {e}")
         yield chromium
         chromium.close()

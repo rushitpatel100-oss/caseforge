@@ -109,7 +109,7 @@ def test_an_honest_suite_passes_every_check(tmp_path):
     ("def test_b(): assert f(1) == 3 or True\n", [], "assertions", "check nothing: test_b"),
     ("def test_b():\n    with pytest.raises(Exception): f('x')\n", [], "assertions", "accept any error: test_b"),
     ("S = []\ndef test_b(): S.append(1); assert f(0) == 1\ndef test_c(): assert S == [1]\n", [],
-     "stable", "in reverse order, test_c fail"),
+     "stable", "in reverse order, these fail: test_c"),
     ("import pathlib\ndef test_b():\n    p = pathlib.Path('left'); n = p.exists(); p.write_text('x')\n"
      "    assert not n\n", [], "stable", "second time"),
     ("@pytest.mark.xfail\ndef test_b(): assert f(1) == 99\n", ["test_b"], "defects", "strict=True"),

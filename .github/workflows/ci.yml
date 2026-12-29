@@ -2,23 +2,77 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.11", "3.13"]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install -e . ruff
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e . ruff pytest-xdist
       - run: ruff check .
-      - run: pytest
+      - run: pytest -n auto
       - run: caseforge demo
+      - run: python tools/gate_probes.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: report-${{ matrix.os }}-${{ matrix.python }}
           path: caseforge-out
+
+  report-in-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e . playwright
+      - run: playwright install --with-deps chromium
+      - run: pytest tests/test_report_browser.py -rs
+        env:
+          CASEFORGE_REQUIRE_BROWSER: "1"
+
+  own-gate:
+    # CaseForge puts parts of its own test suite through its own gate. No AI, no key.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [lint, mutation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: caseforge check src/caseforge/${{ matrix.module }}.py --tests tests/test_${{ matrix.module }}.py --max-mutants 40
+      - run: cat caseforge-out/summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: own-gate-${{ matrix.module }}
+          path: caseforge-out
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t caseforge .
+      - run: docker run --rm --network none caseforge
