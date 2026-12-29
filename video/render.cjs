@@ -1,68 +1,55 @@
-// Draw the scenes frame by frame in Chromium and encode them.
-//   node video/render.cjs still <video> <scene number> <seconds> [seconds...]   one picture each, for checking
-//   node video/render.cjs thumbnails                                            out/<video>-thumbnail.png
-//   node video/render.cjs video <video> [scene numbers...]                      build/<video>-<scene>.mp4, and sounds
+// Draw the film frame by frame in Chromium (three.js, no graphics card needed) and encode it.
+//   node video/render.cjs info  <film>                      the acts with their times
+//   node video/render.cjs still <film> <second> [second...] single frames, for checking, in build/still
+//   node video/render.cjs film  <film> [from to]            build/<film>/part-*.mp4 and build/<film>.sounds.json
+//   node video/render.cjs thumbnails                        out/<film>.png
+// WORKERS sets how many browsers draw at once. THREE is the folder of the npm package "three".
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), { spawn } = require("child_process");
-const HERE = __dirname, BUILD = path.join(HERE, "build"), FPS = 30;
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2" };
-
+const HERE = __dirname, REPO = path.dirname(HERE), BUILD = path.join(HERE, "build"), FPS = 30, PART = 150;
+const THREE = process.env.THREE || path.dirname(require.resolve("three/package.json", { paths: [HERE, REPO, process.cwd()] }));
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2", ".txt": "text/plain", ".jpg": "image/jpeg", ".png": "image/png" };
 const server = http.createServer((q, r) => {
-  const file = path.join(HERE, path.normalize(decodeURIComponent(q.url.split("?")[0])));
+  const url = path.normalize(decodeURIComponent(q.url.split("?")[0])), file = url.startsWith("/three/") ? path.join(THREE, url.slice(6)) : path.join(REPO, url);
   fs.readFile(file, (e, data) => { r.writeHead(e ? 404 : 200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" }); r.end(e ? "" : data); });
 });
-
-async function open(browser, port, scale = 1) {
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: scale, colorScheme: "light" });
-  page.on("pageerror", (e) => { console.error("PAGE", e.message); process.exitCode = 1; });
-  await page.goto(`http://127.0.0.1:${port}/studio/index.html`);
-  await page.waitForFunction(() => window.ready);
-  return page;
-}
+const encode = (file) => spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-threads", "1", file], { stdio: ["pipe", "inherit", "inherit"] });
 
 (async () => {
-  const [mode, video, ...rest] = process.argv.slice(2);
+  const [mode, film, ...rest] = process.argv.slice(2);
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-  const port = server.address().port, browser = await chromium.launch({ args: ["--force-color-profile=srgb"] });
-  const timing = JSON.parse(fs.readFileSync(path.join(BUILD, "timing.json")))[video];
-  if (mode === "thumbnails") {
+  const launch = async (name = film) => {
+    const browser = await chromium.launch({ args: ["--force-color-profile=srgb"] }), page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    page.on("pageerror", (e) => { console.error("PAGE", e.stack || e.message); process.exitCode = 1; }); page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("404")) console.error("PAGE", m.text().slice(0, 400)); });
+    await page.goto(`http://127.0.0.1:${server.address().port}/video/studio/index.html`); await page.waitForFunction(() => window.ready);
+    const info = await page.evaluate((n) => window.open_film(n), name);
+    return { browser, page, info, shot: async (t, quality = 95) => { await page.evaluate((x) => window.draw_film(x), t); return page.screenshot({ type: "jpeg", quality }); } };
+  };
+  if (mode === "info") { const b = await launch(); for (const a of b.info.acts) console.log(a.id.padEnd(9), a.start.toFixed(1), a.end.toFixed(1)); console.log(b.info.seconds, "s,", b.info.sounds.length, "sounds"); await b.browser.close(); }
+  else if (mode === "thumbnails") {
+    // The moment is given as part of an act, so it stays right when the timing changes.
+    const pictures = [["demo", "reject", 0.62, "Every test<br>was green.<br><em>The code<br>was wrong.</em><span>CaseForge</span>", 0.225, 0.95], ["promo", "attack1", 0.93, "28 bugs.<br><em>12 got<br>through.</em><span>CaseForge in one minute</span>", 0.2, 0.95]];
     fs.mkdirSync(path.join(HERE, "out"), { recursive: true });
-    for (const kind of ["demo", "promo"]) {
-      const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-      await page.goto(`http://127.0.0.1:${port}/studio/thumbnail.html#${kind}`);
-      await page.waitForFunction(() => window.ready);
-      await page.screenshot({ path: path.join(HERE, "out", `caseforge-${kind}-thumbnail.png`) });
+    for (const [name, act, part, words, shift, zoom] of pictures) {
+      const b = await launch(name), a = b.info.acts.find((x) => x.id === act); await b.page.evaluate((x) => window.thumbnail(...x), [name, a.start + (a.end - a.start) * part, words, shift, zoom]);
+      await b.page.screenshot({ path: path.join(HERE, "out", `caseforge-${name}.png`) }); await b.browser.close();
     }
   } else if (mode === "still") {
-    const page = await open(browser, port), [scene, ...times] = rest.map(Number), info = await page.evaluate(([v, i]) => window.open_scene(v, i), [video, scene]);
-    fs.mkdirSync(path.join(BUILD, "still"), { recursive: true });
-    let t = 0;
-    for (const stop of times.length ? times : info.lines.map((l) => l.end)) { // pass through the earlier frames, because clicks happen on the way
-      for (; t < stop; t += 0.1) await page.evaluate((x) => window.draw(x), t);
-      await page.evaluate((x) => window.draw(x), stop);
-      await page.screenshot({ path: path.join(BUILD, "still", `${video}-${scene}-${stop}.png`) });
-    }
+    fs.mkdirSync(path.join(BUILD, "still"), { recursive: true }); const b = await launch();
+    for (const t of rest.map(Number)) fs.writeFileSync(path.join(BUILD, "still", `${film}-${t.toFixed(1).padStart(5, "0")}.jpg`), await b.shot(t, 85)); await b.browser.close();
   } else {
-    const wanted = rest.length ? rest.map(Number) : timing.scenes.map((_, i) => i);
-    const queue = [...wanted];
-    const worker = async () => {
-      const page = await open(browser, port);
+    const dir = path.join(BUILD, film); fs.mkdirSync(dir, { recursive: true }); let queue = null, total = 0, done = 0; const begun = Date.now();
+    await Promise.all(Array.from({ length: +(process.env.WORKERS || 3) }, async () => {
+      const b = await launch();
+      if (!queue) { const last = Math.round(b.info.seconds * FPS), [from, to] = rest.length ? rest.map((x) => Math.round(x * FPS)) : [0, last]; queue = []; fs.writeFileSync(path.join(BUILD, `${film}.sounds.json`), JSON.stringify(b.info.sounds));
+        for (let f = Math.floor(from / PART) * PART; f < Math.min(to, last); f += PART) queue.push([f, Math.min(f + PART, last)]); total = queue.length; }
       while (queue.length) {
-        const i = queue.shift(), info = await page.evaluate(([v, n]) => window.open_scene(v, n), [video, i]), frames = Math.round(info.seconds * FPS);
-        const name = path.join(BUILD, `${video}-${String(i).padStart(2, "0")}`);
-        fs.writeFileSync(`${name}.json`, JSON.stringify(info.sounds));
-        const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-threads", "2", `${name}.mp4`], { stdio: ["pipe", "inherit", "inherit"] });
-        const start = Date.now();
-        for (let f = 0; f < frames; f++) {
-          await page.evaluate((t) => window.draw(t), f / FPS);
-          const shot = await page.screenshot({ type: "jpeg", quality: 95 });
-          if (!ff.stdin.write(shot)) await new Promise((ok) => ff.stdin.once("drain", ok));
-        }
-        ff.stdin.end(); await new Promise((ok) => ff.on("close", ok));
-        console.log(`${video} scene ${i} ${info.id}: ${frames} frames in ${((Date.now() - start) / 1000).toFixed(0)} s`);
+        const [from, to] = queue.shift(), name = path.join(dir, `part-${String(from).padStart(5, "0")}.mp4`), ff = encode(name + ".tmp.mp4");
+        for (let f = from; f < to; f++) if (!ff.stdin.write(await b.shot(f / FPS))) await new Promise((ok) => ff.stdin.once("drain", ok));
+        ff.stdin.end(); await new Promise((ok) => ff.on("close", ok)); fs.renameSync(name + ".tmp.mp4", name);
+        console.log(`${film} ${++done}/${total} at ${(from / FPS).toFixed(0)} s, ${((Date.now() - begun) / 60000).toFixed(1)} min`);
       }
-      await page.close();
-    };
-    await Promise.all(Array.from({ length: +(process.env.WORKERS || 3) }, worker));
+      await b.browser.close();
+    }));
   }
-  await browser.close(); server.close();
+  server.close();
 })();

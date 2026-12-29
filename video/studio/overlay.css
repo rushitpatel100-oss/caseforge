@@ -1,0 +1,18 @@
+@font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:JetBrains Mono;src:url(fonts/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+*{box-sizing:border-box;margin:0}
+body{background:#000;overflow:hidden}
+#stage,#stage canvas{position:relative;display:block;width:1920px;height:1080px;overflow:hidden}
+#overlay{position:absolute;inset:0;z-index:2;color:#f1f5fb;font:500 27px/1.35 Inter,sans-serif}
+#overlay>*{position:absolute;opacity:0}
+.source{left:72px;bottom:58px;display:flex;align-items:center;gap:14px;padding:11px 20px 11px 16px;border-radius:99px;background:#060a12b8;color:#c4cfe0}
+.source i{width:13px;height:13px;border-radius:50%;background:#8fa3c4}
+.source.live{color:#fff}.source.live i{background:#ff4d4d;box-shadow:0 0 18px #ff4d4d}
+.source.light{background:#ffffffd9;color:#38465c;box-shadow:0 4px 18px #1b2a4422}
+.count{font:750 190px/1 Inter;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.count small{display:block;font:550 38px/1.3 Inter;letter-spacing:-.01em;color:#c4cfe0;margin-top:8px}
+#fade{inset:0;background:#000}
+#flash{inset:0;background:#fff}
+.title{inset:0;padding:0 0 0 96px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#04070d 0 30%,#04070d00 58%);font:800 152px/1.02 Inter;letter-spacing:-.045em;color:#fff}
+.title em{font-style:normal;color:#ff6b62}
+.title span{font:650 46px/1 Inter;letter-spacing:-.02em;color:#c4cfe0;margin-top:52px}
