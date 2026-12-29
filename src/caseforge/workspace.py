@@ -468,7 +468,7 @@ class Workspace:
                 bugs: The defects, each with the pytest function that demonstrates it.
             """
             self.bugs = {b.test_name: b for b in bugs}
-            return f"Recorded {len(bugs)} bugs."
+            return f"Recorded {len(bugs)} bug report{'' if len(bugs) == 1 else 's'}."
 
         # Taking write_tests away works better than a refusal: small models resend the whole file regardless.
         return [list_files, read_file, plan_test_cases, *([] if self.has_worked else [write_tests]), edit_tests,

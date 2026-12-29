@@ -11,11 +11,17 @@ Must not import caseforge: the project under test decides what is importable her
 import os
 import sys
 
+
+def _real(path) -> str:
+    return os.path.normcase(os.path.realpath(path))  # Windows: C:\\Temp and c:\\temp are one place
+
+
 ALLOWED = set(os.environ.pop("CASEFORGE_ALLOW", "").split(","))
-WRITABLE = [os.path.realpath(p) for p in os.environ.pop("CASEFORGE_WRITABLE", "").split(os.pathsep) if p]
+WRITABLE = [_real(p) for p in os.environ.pop("CASEFORGE_WRITABLE", "").split(os.pathsep) if p]
 MEMORY = int(os.environ.pop("CASEFORGE_MEMORY", "0"))
 
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+NOWHERE = {_real(os.devnull), os.path.normcase(os.path.abspath(os.devnull)), os.path.normcase(os.devnull)}
 PROGRAMS = {"subprocess.Popen", "os.system", "os.exec", "os.posix_spawn", "os.spawn", "os.startfile", "pty.spawn"}
 # event -> how many of its first arguments are paths that change
 CHANGES = {"os.remove": 1, "os.rename": 2, "os.rmdir": 1, "os.mkdir": 1, "os.truncate": 1, "os.chmod": 1,
@@ -25,8 +31,10 @@ CHANGES = {"os.remove": 1, "os.rename": 2, "os.rmdir": 1, "os.mkdir": 1, "os.tru
 def _inside(path) -> bool:
     if isinstance(path, int):  # already open
         return True
-    path = os.path.realpath(os.fsdecode(path))
-    return path == os.path.realpath(os.devnull) or any(
+    if os.path.normcase(os.fsdecode(path)) in NOWHERE:  # Windows: nul has several names
+        return True
+    path = _real(os.fsdecode(path))
+    return path in NOWHERE or any(
         path == root or path.startswith(root.rstrip(os.sep) + os.sep) for root in WRITABLE)
 
 
