@@ -140,7 +140,7 @@ def python(project: Project, args: list[str], timeout: float, scratch: Path, ext
         size = output.seek(0, os.SEEK_END)
         output.seek(max(0, size - 100_000))
         text = output.read().decode("utf-8", "replace").replace("\r\n", "\n")
-    return code, text + (f"\nTimed out after {timeout:.0f}s" if code == 124 else "")
+    return code, text + (f"\nTimed out after {timeout:.0f}s." if code == 124 else "")
 
 
 # The user's own pytest options and an assert-free optimisation level must not change the result.

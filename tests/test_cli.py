@@ -140,3 +140,13 @@ def test_version(capsys):
     with pytest.raises(SystemExit) as done:
         cli.main(["--version"])
     assert done.value.code == 0 and capsys.readouterr().out.startswith("caseforge 0.")
+
+
+def test_the_time_limit_for_slow_tests_can_be_raised(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "m.py").write_text("def f(a):\n    return a + 1\n")
+    (tmp_path / "test_m.py").write_text("import time\nfrom m import f\ndef test_f():\n    time.sleep(3)\n"
+                                        "    assert f(1) == 2\n")
+    assert cli.main(["check", "m.py", "--tests", "test_m.py", "--timeout", "2"]) == 1
+    assert "timed out" in capsys.readouterr().out
+    assert cli.main(["check", "m.py", "--tests", "test_m.py", "--timeout", "30"]) == 0

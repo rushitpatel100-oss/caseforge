@@ -22,7 +22,7 @@ Eleven ways to cheat were tried against 0.1.0, and nine worked. All eleven are n
 - Settings in `[tool.caseforge]` in `pyproject.toml`.
 - A guard against the network, other programs and writing outside the copy, with `--allow` for exceptions. A memory limit on Linux.
 - Projects with a `src` folder work without extra options.
-- `--max-mutants`, `--fail-on-bugs`, `--plan`.
+- `--max-mutants`, `--timeout`, `--fail-on-bugs`, `--plan`.
 - `OLLAMA_HOST` is respected, and `--effort low` switches a local model's thinking off.
 - Tokens and time for every model call.
 

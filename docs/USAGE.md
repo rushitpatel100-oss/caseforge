@@ -38,6 +38,7 @@ For `generate` and `check`:
 | `--min-coverage` | 90 | Branch coverage target in percent |
 | `--min-mutation` | 80 | Share of planted bugs the tests must catch, in percent |
 | `--max-mutants` | 80 | Planted bugs per measurement. Fewer is faster and less exact |
+| `--timeout` | 60 | Seconds one run of the tests may take. For planted bugs the limit follows from how long the tests really took |
 | `--allow` | nothing | Let tests use `network`, `files` outside the copy, or `programs`. Repeat for several |
 | `--fail-on-bugs` | off | Exit with 1 if a defect is known |
 | `--out` | `caseforge-out` | Output folder |

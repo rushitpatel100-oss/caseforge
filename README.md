@@ -122,7 +122,7 @@ The [design guide](docs/GUIDE.md) explains each step and why it is there.
 
 | | |
 |---|---|
-| [Installation](docs/INSTALL.md) | Linux, Windows, macOS, Docker, and what is verified where (macOS is not yet) |
+| [Installation](docs/INSTALL.md) | Linux, Windows, macOS, Docker, and what is verified where |
 | [Usage](docs/USAGE.md) | Commands, settings, CI, reading the report, security |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Messages you may see and what to do |
 | [Design guide](docs/GUIDE.md) | How the agent works and why |

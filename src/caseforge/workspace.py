@@ -58,7 +58,7 @@ def _shares_id(a: str, b: str) -> bool:
 class Workspace:
     def __init__(self, root: Path, target: Path, requirements: Path | None, scratch: Path,
                  min_coverage: float = 90, min_mutation: float = 80, max_tests: int = 40, max_mutants: int = 80,
-                 allow: tuple[str, ...] = ()):
+                 allow: tuple[str, ...] = (), timeout: int = 60):
         root, target = root.resolve(), target.resolve()
         if not target.is_file():
             raise ValueError(f"{target} is not a Python file: it does not exist")
@@ -83,7 +83,7 @@ class Workspace:
         self.requirements = requirements.read_text(encoding="utf-8") if requirements else ""
         self.requirement_ids = oracle.requirement_ids(self.requirements)
         self.min_coverage, self.min_mutation = min_coverage, min_mutation
-        self.max_tests, self.max_mutants = max_tests, max_mutants
+        self.max_tests, self.max_mutants, self.timeout = max_tests, max_mutants, timeout
         self.written_by_agent = True  # False when existing tests are only checked
         self.cases: dict[str, TestCase] = {}
         self.bugs: dict[str, Bug] = {}
@@ -129,7 +129,7 @@ class Workspace:
     def measure(self, mutation: bool) -> None:
         """Results are cached until the tests change."""
         if self.last_run is None:
-            self.last_run = run = run_tests(self.project, self.test_files)
+            self.last_run = run = run_tests(self.project, self.test_files, self.timeout)
             self.has_worked |= "passed" in run.outcomes.values()
             self.history.append({"turn": self.turn, "coverage": run.coverage, "tests": len(run.outcomes),
                                  "failed": sum(o == "failed" for o in run.outcomes.values()),
@@ -168,7 +168,7 @@ class Workspace:
         if self.corrected_outcomes is None:
             with ThreadPoolExecutor(WORKERS) as pool:
                 self.corrected_outcomes = list(pool.map(lambda c: outcomes_with(
-                    self.project, oracle.corrected(self.source, c), self.test_files), self.mismatches))
+                    self.project, oracle.corrected(self.source, c), self.test_files, self.timeout), self.mismatches))
         return self.corrected_outcomes
 
     def proof(self, checked: oracle.Checked, after: dict[str, str]) -> list[str]:

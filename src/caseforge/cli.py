@@ -11,7 +11,7 @@ from .workspace import Workspace
 
 ALLOW = ("network", "files", "programs")
 SETTINGS = {"model": str, "ollama": str, "effort": str, "min_coverage": float, "min_mutation": float,
-            "max_tests": int, "max_turns": int, "max_mutants": int, "allow": list, "fail_on_bugs": bool}
+            "max_tests": int, "max_turns": int, "max_mutants": int, "timeout": int, "allow": list, "fail_on_bugs": bool}
 
 
 def percent(value: str) -> float:
@@ -79,6 +79,7 @@ def parser(defaults: dict) -> argparse.ArgumentParser:
         command.add_argument("--min-coverage", type=percent, default=90)
         command.add_argument("--min-mutation", type=percent, default=80)
         command.add_argument("--max-mutants", type=positive, default=80, help="planted bugs per measurement")
+        command.add_argument("--timeout", type=positive, default=60, help="seconds one run of the tests may take")
         command.add_argument("--allow", action="append", choices=ALLOW, default=[],
                              help="let the tests use the network, change files outside the copy, or start programs")
         command.add_argument("--fail-on-bugs", action="store_true", help="exit with 1 if a defect is known")
@@ -108,7 +109,7 @@ def execute(args: argparse.Namespace, scratch: Path) -> dict:
         return record.build(ws, agent.run(ws, demo.scripted_model()), "scripted demo (no AI call)", "scripted")
     root = args.root or (Path.cwd() if args.command == "check" else args.target.parent)
     ws = Workspace(root, args.target, args.requirements, scratch, args.min_coverage, args.min_mutation,
-                   getattr(args, "max_tests", 40), args.max_mutants, tuple(args.allow))
+                   getattr(args, "max_tests", 40), args.max_mutants, tuple(args.allow), args.timeout)
     if args.command == "check":
         return record.build(ws, check(ws, args), "none", "check")
     if args.ollama:

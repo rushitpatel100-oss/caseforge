@@ -38,4 +38,6 @@
 
 **A defect looks wrong.** Read the working in the report. If the requirement can be read in two ways, make it more precise and run again.
 
-**`check` is slow.** Each planted bug runs the tests that reach that line. Lower `--max-mutants`, or pass only the test files for this module.
+**"timed out" at "All tests pass".** One run of the tests may take 60 seconds. Raise the limit with `--timeout 300`.
+
+**`check` is slow.** Each planted bug runs the tests again. Lower `--max-mutants`, or pass only the test files for this module.
