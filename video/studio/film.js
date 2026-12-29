@@ -11,6 +11,12 @@ D.output = await fetch("/docs/evidence/live-qwen3.5-4b/output.txt").then((r) => 
 await Promise.all(["500 20px Inter", "700 20px Inter", "500 20px 'JetBrains Mono'", "700 20px 'JetBrains Mono'"].map((f) => document.fonts.load(f)));
 const P = picture(document.getElementById("stage")), overlay = document.getElementById("overlay");
 
+/** The second at which a part of a line (0 to 1, counted in letters) is reached. Beyond 1 it goes on at the same pace. */
+export function spoken(beats, x) {
+  const i = beats.findIndex(([part]) => part >= x), total = beats.at(-1)[1]; if (x <= 0 || i < 0) return x * total;
+  const [p0, t0] = beats[Math.max(0, i - 1)], [p1, t1] = beats[i]; return p1 > p0 ? t0 + (t1 - t0) * (x - p0) / (p1 - p0) : t1;
+}
+
 export async function open(name) {
   const video = timing[name], short = name === "promo", acts = [];
   for (const line of video.lines) { if (acts.at(-1)?.id !== line.act) acts.push({ id: line.act, L: [] }); acts.at(-1).L.push(line); }
@@ -22,9 +28,9 @@ export async function open(name) {
   for (const act of acts) {
     const world = new T.Group(); world.visible = false; P.scene.add(world);
     act.rig = new Rig(P.camera); act.sparks = new Sparks(act.id.length * 7 + act.start | 0); act.world = world;
-    const look = act.look = { exposure: 1, bloom: 0.55, vignette: 1, fog: 0.02, bg: "#04070d", env: 1.25 };
+    const look = act.look = { exposure: 1.12, bloom: 0.55, vignette: 1, fog: 0.02, bg: "#04070d", env: 1.25 };
     const hud = (html, css = "", cls = "") => { const e = document.createElement("div"); e.innerHTML = html; e.className = cls; e.style.cssText = css; overlay.append(e); return e; };
-    const says = (i, x = 0) => { const l = act.L[Math.min(i, act.L.length - 1)]; return l.start + (l.end - l.start) * x; };
+    const says = (i, x = 0) => { const l = act.L[Math.min(i, act.L.length - 1)]; return l.start + spoken(l.beats, x); };
     act.draw = await sets[act.id]({ act, L: act.L, says, S: act.start, E: act.end, D, world, rig: act.rig, sparks: act.sparks, look, short, shared, P, hud, sound: (n, t, level = 1) => sounds.push({ name: n, t: +t.toFixed(3), level }) });
     act.sparks.build(world); act.hud = [...overlay.children].filter((e) => !e.owned); act.hud.forEach((e) => { e.owned = true; });
   }

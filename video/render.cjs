@@ -24,7 +24,7 @@ const encode = (file) => spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "ima
     const info = await page.evaluate((n) => window.open_film(n), name);
     return { browser, page, info, shot: async (t, quality = 95) => { await page.evaluate((x) => window.draw_film(x), t); return page.screenshot({ type: "jpeg", quality }); } };
   };
-  if (mode === "info") { const b = await launch(); for (const a of b.info.acts) console.log(a.id.padEnd(9), a.start.toFixed(1), a.end.toFixed(1)); console.log(b.info.seconds, "s,", b.info.sounds.length, "sounds"); await b.browser.close(); }
+  if (mode === "info") { const b = await launch(); for (const a of b.info.acts) console.log(a.id.padEnd(9), a.start.toFixed(1), a.end.toFixed(1)); console.log(b.info.seconds, "s,", b.info.sounds.length, "sounds"); fs.writeFileSync(path.join(BUILD, `${film}.sounds.json`), JSON.stringify(b.info.sounds)); await b.browser.close(); }
   else if (mode === "thumbnails") {
     // The moment is given as part of an act, so it stays right when the timing changes.
     const pictures = [["demo", "reject", 0.62, "Every test<br>was green.<br><em>The code<br>was wrong.</em><span>CaseForge</span>", 0.225, 0.95], ["promo", "attack1", 0.93, "28 bugs.<br><em>12 got<br>through.</em><span>CaseForge in one minute</span>", 0.2, 0.95]];

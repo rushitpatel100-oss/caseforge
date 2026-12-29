@@ -44,12 +44,12 @@ export function cold({ L, says, S, E, D, world, rig, look, hud, sound, short }) 
   const sign = new T.Group(), a = label("10% OFF", 1.5, { weight: 800, color: "#ffb877", glow: 0 }), b = label("orders of $100.00 or more", 0.46, { color: "#ffd9b0", glow: 0 }); b.mesh.position.y = -1.15; sign.add(a.mesh, b.mesh); sign.position.set(-5.4, 0.9, -3.2); sign.rotation.y = 0.2; world.add(sign); const glow = lamp(world, "#ff8a3c", 0, -4, 0.6, -2.4);
   // And every test is green: the pytest line is a recording of that very test.
   const row = new T.Group(); row.position.set(4.1, -0.4, -1.6); row.rotation.y = -0.34; world.add(row);
-  const test = panel(5.4, 2.5, { res: 220, paint: (c, w, h, n = 1) => { c.fillStyle = "#0a101b"; c.fillRect(0, 0, w, h); drawCode(c, tokens("def test_discount():\n    assert order_total([(10000, 1)]) == 10000"), 60, 105, 42, {}); c.font = MONO(42); c.fillStyle = "#5f7396"; c.fillText("$ pytest test_agrees.py", 60, 330); if (n > 1) { c.font = MONO(58, 700); c.fillStyle = "#3fdc97"; c.fillText("1 passed", 60, 445); } } }); row.add(test);
+  const test = panel(5.4, 2.5, { res: 220, paint: (c, w, h, n = 1) => { c.fillStyle = "#0a101b"; c.fillRect(0, 0, w, h); drawCode(c, tokens("def test_discount():\n    assert order_total([(10000, 1)]) == 10000"), 60, 105, 39, {}); c.font = MONO(42); c.fillStyle = "#5f7396"; c.fillText("$ pytest test_agrees.py", 60, 330); if (n > 1) { c.font = MONO(58, 700); c.fillStyle = "#3fdc97"; c.fillText("1 passed", 60, 445); } } }); row.add(test);
   const lampG = lamp(world, C.good, 0, 4, 0, 1.4);
   const tag = source(hud, "Example test, really run against the sample code");
   sound("print", S + 0.6, 0.5); sound("tick", T_.price, 0.5); sound("neon", T_.off - 0.15, 0.7); sound("low", T_.full, 0.8); sound("pass", T_.green, 0.8);
   rig.at(S, [0.9, 1.9, 3.1], [0.35, 0.75, 0]).at(T_.price + 0.6, [0.5, 0.2, 4.4], [0.1, 0.1, 0]).at(T_.rule + 0.4, [0.0, 0.2, 5.9], [-0.4, 0.1, 0]).at(T_.off + 0.5, [-1.5, 0.4, 9.4], [-2.5, 0.25, -1])
-    .at(T_.full - 0.5, [-1.2, 0.2, 8.6], [-2.0, 0.2, -1]).at(T_.full + 0.7, [1.2, -0.95, 3.3], [0.45, -1.2, 0]).at(Math.max(T_.full + 1.1, T_.green - 0.9), [1.0, -0.9, 3.4], [0.45, -1.15, 0]).at(T_.green + 0.7, [2.4, 0.1, 7.4], [2.3, -0.3, -0.6]).at(E, [3.0, -0.2, 4.6], [3.5, -0.55, -1.4]);
+    .at(T_.full - 0.5, [-1.5, 0.25, 8.9], [-2.5, 0.2, -1]).at(T_.full + 0.7, [1.2, -0.95, 3.3], [0.45, -1.2, 0]).at(Math.max(T_.full + 1.1, T_.green - 0.9), [1.0, -0.9, 3.4], [0.45, -1.15, 0]).at(T_.green + 0.7, [2.7, 0.1, 8.0], [2.9, -0.3, -0.6]).at(E, [3.2, -0.2, 5.6], [3.8, -0.5, -1.4]);
   return (t) => {
     const p = receipt.mesh.geometry.attributes.position, in_ = go(t, S, 2.4, smooth);
     for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1]; p.array[i * 3 + 2] = Math.sin(y * 1.1 + t * 0.7) * 0.06 + 0.05 * (y + 2.3) ** 2 * 0.12 + Math.cos(x * 0.9 + t * 0.5) * 0.05; }

@@ -71,7 +71,7 @@ function attack({ says, S, E, D, world, rig, look, sound, sparks, hud, short, ac
   const tally = hud(`<span></span><small></small>`, "right:110px;top:90px;text-align:right", "count"), n1 = tally.children[0], n2 = tally.children[1], tag = source(hud, final ? "Recorded run: 28 of 28 planted bugs caught" : "Recorded run: the first version of the tests, 16 of 28 caught");
   if (final) { sound("chime", sum + 0.15, 0.8); rig.shakes = [{ t: to, power: 0.8 }];
     rig.at(S, [7.5, 1.6, 10.5], [0.8, 0.2, 0]).at(from - 0.1, [5.6, 0.8, 15], [1.9, 0.1, -1]).at(to, [-3.0, 0.4, 14.8], [1.8, 0.1, 0]).at(E - 0.6, [-1.0, 0.3, 16.6], [1.9, 0.25, 0]).at(E, [-0.6, 0.3, 17.2], [2.2, 0.25, 0]);
-  } else if (short) rig.at(S, [6.6, 1.4, 9.4], [0.3, 0.2, -1]).at(miss - 0.2, [3.4, 0.7, 12.4], [0.6, 0.1, 0]).at(E, [-3.4, 0.6, 14.5], [1.4, 0.1, 1]);
+  } else if (short) rig.at(S, [7.0, 1.4, 11.4], [1.3, 0.2, -1]).at(miss - 0.2, [4.6, 0.7, 15.0], [1.9, 0.1, 0]).at(E, [-1.6, 0.6, 16.4], [2.1, 0.1, 0.6]);
   else rig.at(S, [-3.2, 2.0, Z + 11.5], [0.1, 0.7, Z]).at(one - 0.3, [-0.5, 1.5, Z + 9.6], [0, 1.15, Z + 1]).at(M.hit - 0.95, [0.4, 1.4, Z + 8.8], [0, 1.2, Z + 1]).at(M.hit + 0.05, [pos.x + 3.4, pos.y + 0.7, 5.4], [pos.x, pos.y, 0], {}).at(from - 0.05, [pos.x + 3.0, pos.y + 0.5, 6.6], [pos.x * 0.9, pos.y * 0.8, 0]).at(from + 1.3, [6.0, 1.2, 14.6], [2.0, 0.1, -1]).at(to, [2.6, 0.5, 15.6], [2.0, 0.1, 0]).at(miss - 0.15, [1.2, 0.3, 15.8], [2.1, 0.1, 0]).at(miss + 1.3, [-6.6, 0.9, 14.2], [1.0, 0.1, 2.0]).at(E, [-7.4, 1.0, 13.2], [0.9, 0.1, 2.2]);
   if (miss) sound("low", miss, 0.9);
   return (t) => {
@@ -117,7 +117,7 @@ export function reject({ says, S, E, D, world, rig, look, sound, sparks, hud, sh
   const gaps = words.map((w, i) => { const l = label(w.replaceAll("`", ""), 0.3, { mono: true, color: "#ffb3a6", glow: 1.25 }); l.at = back1 + i * 0.28; world.add(l.mesh); sound("whoosh", l.at, 0.22); return l; });
   const tag = source(hud, "Recorded run: what the gate measured on the first version");
   if (short) rig.at(S, [-3, 1, 14], [0, 0, 0]).at(slam, [0, 0.3, 15.5], [0, 0, 0]).at(slam + 1, [0.6, 0.2, 20.5], [0, 0.1, 0]).at(E, [2.2, 0.4, 20.6], [0.1, 0.1, 0]);
-  else rig.at(S, [-5.5, 1.8, 11.5], [-0.8, 0.4, 0]).at(slam - 0.1, [-0.8, 0.4, 14.6], [0, 0, 0]).at(slam + 0.9, [0.4, 0.2, 21.5], [0, 0.1, 0]).at(back1 - 0.4, [4.2, 0.8, 19.6], [0.3, 0.1, 0]).at(E, [2.6, 0.2, 20.4], [0.1, 0, 0]);
+  else rig.at(S, [-5.5, 1.8, 11.5], [-0.8, 0.4, 0]).at(slam - 0.1, [-0.8, 0.4, 14.6], [0, 0, 0]).at(slam + 0.9, [0.4, 0.2, 21.5], [0, 0.1, 0]).at(says(1, 0.2), [1.6, 0.4, 20.6], [0.4, 0.1, 0]).at(says(1, 0.38), [5.0, 1.5, 11.6], [5.4, 0.9, 0]).at(says(1, 0.56), [5.4, -0.7, 11.2], [5.6, -0.6, 0]).at(back1 + 0.3, [3.4, 0.6, 19.8], [0.3, 0.1, 0]).at(E, [2.6, 0.2, 20.4], [0.1, 0, 0]);
   return (t) => {
     g.shut(t < slam - 0.22 ? 0.12 + 0.04 * Math.sin(t * 2) : mix(0.12, 1, into((t - slam + 0.22) / 0.22))); g.rotation.z = 0;
     const hot = go(t, slam, 0.2); g.pieces.forEach((p, i) => { const at = t0 + i * step, on = t > at, ok = checks[i].passed; p.set(on ? (ok ? C.good : C.bad) : "#52698f", on ? (ok ? 1.0 - 0.55 * hot : 1.6 + 0.6 * hot * Math.sin(t * 7)) + 1.6 * Math.exp(-(t - at) * 6) : 0.5); });

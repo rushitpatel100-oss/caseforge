@@ -6,7 +6,7 @@ const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x **
 (async () => {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const L = JSON.parse(fs.readFileSync(path.join(BUILD, "timing.json")))[film].lines, mine = L.filter((l) => l.act === "report"), before = L[L.indexOf(mine[0]) - 1], after = L[L.indexOf(mine.at(-1)) + 1];
-  const S = before.end * 0.35 + mine[0].start * 0.65, E = after.start, at = (i, x) => mine[i].start + (mine[i].end - mine[i].start) * x;
+  const S = before.end * 0.35 + mine[0].start * 0.65, E = after.start, at = (i, x) => { const b = mine[i].beats, k = Math.max(1, b.findIndex(([part]) => part >= x)), [p0, t0] = b[k - 1], [p1, t1] = b[k]; return x <= 0 ? mine[i].start : mine[i].start + (x > 1 ? x * b.at(-1)[1] : t0 + (t1 - t0) * (x - p0) / (p1 - p0)); };
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1.6, colorScheme: "light" });
   await page.goto("file://" + path.join(__dirname, "recordings/report.html")); await page.waitForTimeout(400);
   await page.addStyleTag({ content: "*{scroll-behavior:auto!important}" });

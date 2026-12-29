@@ -24,10 +24,11 @@ DIRECTION = ("An experienced technology presenter telling a story to a small roo
              "conversational pace, clear emphasis on the words that matter. ")
 MOOD = {"cold": "Quiet and intriguing.", "mirror": "Wry, with a knowing smile.", "title": "Assured, with quiet pride.",
         "blind": "Curious.", "edge": "Curious and precise.", "compare": "Building tension.", "agent": "Energetic.",
-        "attack1": "Tense and gripping.", "reject": "Firm and serious.", "forge": "Determined, gathering energy.",
-        "defect": "Focused, a discovery.", "attack2": "Suspense, then satisfaction.", "open": "Uplifting.",
-        "report": "Clear and helpful.", "trust": "Confident, a little playful.", "live": "Candid and dry.",
-        "close": "Sincere and calm.", "end": "Warm and conclusive."}
+        "attack1": "Low, tense and controlled.", "reject": "Firm and serious.",
+        "forge": "Determined, gathering energy.", "defect": "Focused, a discovery.",
+        "attack2": "Quiet suspense, controlled, then quiet satisfaction.",
+        "open": "Uplifting.", "report": "Clear and helpful.", "trust": "Confident, dry and matter of fact.",
+        "live": "Candid and dry.", "close": "Sincere and calm.", "end": "Calm, low and conclusive."}
 
 
 def lines(script: dict) -> list[dict]:
@@ -80,11 +81,39 @@ NUMBERS = {w: str(n) for n, w in enumerate(
 
 
 def words(text: str) -> list[str]:
-    for old, new in {"a.i.": "ai", "$": "", "%": " percent", "caseforge": "case forge"}.items():
+    for old, new in {"a.i.": "ai", "$": "", "%": " percent", "caseforge": "case forge", "model's": "model"}.items():
         text = text.lower().replace(old, new)
     for word, digit in sorted(NUMBERS.items(), key=lambda x: -len(x[0])):
         text = re.sub(rf"\b{word}\b", digit, text)
     return re.sub(r"[^a-z0-9 ]", "", text.replace("-", " ").replace(" dollars", "")).split()
+
+
+def align(line: dict, spoken: list, seconds: float) -> tuple[list, list]:
+    """When each word is said, and which part of the text (0 to 1) has been said at which second."""
+    say = line["say"]
+    count, ends = 0, []
+    for m in re.finditer(r"\s|$", say):  # where each word of the text ends
+        n = len(words(say[:m.start()]))
+        ends += [m.start()] * (n - count)
+        count = max(n, count)
+    starts, heard, text = [], [], ""
+    for start, end, word in spoken:
+        text += word
+        n = len(words(text))
+        starts += [start] * (n - len(starts))
+        heard += [end] * (n - len(heard))
+    if len(starts) != len(ends):
+        raise SystemExit(f"cannot align: {say}\n{text}")
+    beats, last = [[0, 0]], 0.0
+    for i, end in enumerate(ends):
+        begin = say.rfind(" ", 0, max(0, end - 1)) + 1
+        for at, second in ((begin, starts[i]), (end, heard[i])):
+            if second > last + 0.01 and at / len(say) > beats[-1][0] and second < seconds:
+                beats.append([round(at / len(say), 3), round(second, 2)])
+                last = second
+    if beats[-1][0] >= 1:
+        beats.pop()
+    return [round(x, 2) for x in starts], [*beats, [1, seconds]]
 
 
 def pitch(audio: np.ndarray, rate: int) -> float:
@@ -111,8 +140,15 @@ def judge(wanted: list[dict], known: dict) -> dict:
             model = model or WhisperModel("small.en", compute_type="int8", cpu_threads=3)
             audio, rate = sf.read(file, dtype="float32")
             small = resample_poly(audio, 2, 3).astype("float32")
-            heard = " ".join(s.text for s in model.transcribe(small, beam_size=3)[0]).strip()
-            known[file.stem] = {"heard": heard, "right": words(heard) == words(line["say"]),
+            found = list(model.transcribe(small, beam_size=3, word_timestamps=True)[0])
+            heard = " ".join(s.text for s in found).strip()
+            spoken = [[float(w.start), float(w.end), w.word] for s in found for w in s.words]
+            if (lead := spoken[0][0] - 0.12) > 0.15:  # a breath before the first word
+                audio = audio[int(lead * rate):]
+                audio[:rate // 25] *= np.linspace(0, 1, rate // 25)
+                sf.write(file, audio, rate)
+                spoken = [[max(0.0, a - lead), b - lead, w] for a, b, w in spoken]
+            known[file.stem] = {"heard": heard, "right": words(heard) == words(line["say"]), "spoken": spoken,
                                 "seconds": round(len(audio) / rate, 2), "pitch": round(pitch(audio, rate))}
     return known
 
@@ -138,8 +174,9 @@ def cut(script: dict, wanted: list[dict]) -> None:
                 best = f"{line['key']}-{number}"
             at += line["pause"]
             seconds = known[best]["seconds"]
+            said, beats = align(line, known[best]["spoken"], seconds)
             found.append({"act": line["act"], "text": line["text"], "file": f"takes/{best}.wav",
-                          "start": round(at, 3), "end": round(at + seconds, 3)})
+                          "start": round(at, 3), "end": round(at + seconds, 3), "words": said, "beats": beats})
             flag = "" if known[best]["right"] else "  HEARD: " + known[best]["heard"]
             print(f"{at:6.1f} {seconds:5.1f}s {known[best]['pitch']:4d}Hz {pace[best]:4.1f}c/s take {best[-1]} "
                   f"{line['say'][:50]}{flag}")

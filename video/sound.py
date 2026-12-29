@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
+from narrate import words
 from scipy.signal import resample_poly
 from score import SR, band, boom, compose, put
 
@@ -120,8 +121,8 @@ def captions(lines: list[dict]) -> list[tuple[float, float, str]]:
     """Break each spoken line into pieces of at most two short rows, at the ends of sentences where possible."""
     found = []
     for line in lines:
-        words, pieces, piece = line["text"].split(), [], ""
-        for word in words:
+        pieces, piece = [], ""
+        for word in line["text"].split():
             if piece and (len(piece) + len(word) > 78 or (piece[-1] in ".?" and len(piece) > 26)):
                 pieces.append(piece)
                 piece = ""
@@ -130,17 +131,15 @@ def captions(lines: list[dict]) -> list[tuple[float, float, str]]:
             pieces[-1] += " " + piece
         else:
             pieces.append(piece)
-        # A pause at the end of a sentence takes about as long as six letters.
-        weigh = [len(p) + 6 * sum(p.count(c) for c in ".?") for p in pieces]
-        at = line["start"]
-        for text, w in zip(pieces, weigh, strict=True):
-            stop = at + (line["end"] - line["start"]) * w / sum(weigh)
+        begin = [line["start"] + line["words"][len(words(" ".join(pieces[:i])))] for i in range(len(pieces))]
+        begin[0] = line["start"]
+        for i, (at, text) in enumerate(zip(begin, pieces, strict=True)):
+            stop = begin[i + 1] - 0.05 if i + 1 < len(pieces) else line["end"] + 0.1
             if len(text) > 42:
                 middle = len(text) / 2
                 cut = min((i for i, c in enumerate(text) if c == " "), key=lambda i, m=middle: abs(i - m))
                 text = f"{text[:cut]}\n{text[cut + 1:]}"
             found.append((at, stop, text))
-            at = stop
     return [(a, max(b, min(a + 1.0, found[i + 1][0] if i + 1 < len(found) else b + 1)), t)
             for i, (a, b, t) in enumerate(found)]
 
@@ -169,7 +168,7 @@ def main() -> None:
     def cue(act: str, line: int, part: float) -> float:
         found = next(a for a in acts if a["id"] == act)["lines"]
         x = found[min(line, len(found) - 1)]
-        return x["start"] + (x["end"] - x["start"]) * part
+        return x["start"] + float(np.interp(part, *zip(*x["beats"], strict=True)))
 
     voice, effects = np.zeros(int(film["seconds"] * SR)), np.zeros((2, int(film["seconds"] * SR)))
     for line in lines:
@@ -191,13 +190,13 @@ def main() -> None:
     step = SR // 100
     level = np.sqrt(np.mean(tune[:, :tune.shape[1] // step * step].reshape(2, -1, step) ** 2, axis=(0, 2)))
     slow = np.convolve(level, np.ones(400) / 400, "same") + 1e-4
-    ride = np.clip((np.median(slow) / slow) ** 0.45, 0.5, 2.0)
+    ride = np.clip((np.median(slow) / slow) ** 0.32, 0.5, 2.0)
     tune *= np.interp(np.arange(tune.shape[1]), np.arange(len(ride)) * step, ride)
-    tune *= 0.088 / np.sqrt(np.mean(tune ** 2))
+    tune *= 0.082 / np.sqrt(np.mean(tune ** 2))
     talking = np.zeros(len(voice) // step + 1)
     for line in lines:
         talking[max(0, int((line["start"] - 0.25) * 100)):int((line["end"] + 0.1) * 100)] = 1
-    dip = smooth(1 - 0.72 * talking, 0.12, 0.022)
+    dip = smooth(1 - 0.82 * talking, 0.12, 0.022)
     small = smooth(1 - 0.35 * talking, 0.2, 0.05)
     at = np.arange(len(voice))
     tune *= np.interp(at, np.arange(len(dip)) * step, dip)
