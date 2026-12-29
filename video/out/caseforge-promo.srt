@@ -1,0 +1,57 @@
+1
+00:00:00,700 --> 00:00:02,627
+AI-written tests have a problem.
+
+2
+00:00:02,627 --> 00:00:04,976
+They read your code, and agree with it.
+
+3
+00:00:04,976 --> 00:00:05,819
+Bugs included.
+
+4
+00:00:07,433 --> 00:00:09,512
+CaseForge works the other way round.
+
+5
+00:00:09,512 --> 00:00:14,014
+It works out the right answers from the
+requirements, before it sees the code.
+
+6
+00:00:15,600 --> 00:00:19,321
+Then it writes the tests, and plants
+small bugs to see whether they notice.
+
+7
+00:00:19,871 --> 00:00:23,043
+The first version passed,
+and still missed 12 of 28.
+
+8
+00:00:24,633 --> 00:00:28,514
+The final version caught them all,
+and found a real defect in the code.
+
+9
+00:00:30,100 --> 00:00:32,631
+The model does not decide when it is done.
+
+10
+00:00:32,631 --> 00:00:34,318
+A gate in plain Python does.
+
+11
+00:00:35,933 --> 00:00:39,034
+And every number is in the
+report, down to the line of code.
+
+12
+00:00:40,633 --> 00:00:42,992
+CaseForge. Tests that prove themselves.
+
+13
+00:00:42,992 --> 00:00:45,531
+Try the demo in one minute, without a key.
+

@@ -31,6 +31,8 @@ Eleven ways to cheat were tried against 0.1.0, and nine worked. All eleven are n
 - Ctrl+C writes the report instead of losing the run.
 - An answer that is cut off is asked for again, in smaller steps.
 - Errors in a tool call go back to the model instead of ending the run.
+- A model that keeps repeating the same expected results is stopped.
+- The terminal shows why a check of the gate failed, not only that it did.
 - One demo test case described a different result than its test checked.
 
 ### Changed, and may need attention

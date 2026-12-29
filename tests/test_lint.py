@@ -27,6 +27,17 @@ def test_asserts_that_can_never_fail_do_not_count(statement, weak):
     assert lint.without_checks(f"def test_a(): {statement}") == (["test_a"] if weak else [])
 
 
+@pytest.mark.parametrize("code, weak", [
+    # Found in a real project: the helper reports a missing error by raising one itself.
+    ("def expect(x):\n    try: f(x)\n    except KeyError as e: return e\n    raise ValueError(x)\n"
+     "def test_a(): expect(1)", False),
+    ("def test_a():\n    if f(1) != 2: raise AssertionError('wrong')", False),
+    ("def test_a():\n    try: f(1)\n    except KeyError: raise", True),
+    ("def test_a():\n    def broken(): raise OSError\n    f(broken)", True)])
+def test_raising_an_error_is_a_check_unless_a_fake_does_it(code, weak):
+    assert lint.without_checks(code) == (["test_a"] if weak else [])
+
+
 @pytest.mark.parametrize("raises, source, found", [
     ("pytest.raises(Exception)", "", True), ("raises(BaseException)", "", True),
     ("pytest.raises(ValueError)", "", False), ("pytest.raises(Exception, match='full')", "", False),

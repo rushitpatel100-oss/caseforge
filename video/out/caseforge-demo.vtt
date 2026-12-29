@@ -1,0 +1,233 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:04.257
+Ask an AI to write tests for your
+code, and you will get tests.
+
+00:00:04.807 --> 00:00:07.797
+They run. They pass. And they
+may be protecting a bug.
+
+00:00:08.347 --> 00:00:12.140
+Here is why. A model that reads the
+code learns what the code does.
+
+00:00:12.140 --> 00:00:13.385
+Not what it should do.
+
+00:00:15.000 --> 00:00:19.432
+This is CaseForge. It writes Python
+tests, and then makes those tests prove
+
+00:00:19.432 --> 00:00:20.909
+that they can catch bugs.
+
+00:00:22.500 --> 00:00:27.127
+First, it hides the code. The model sees
+only the requirements, and the names
+
+00:00:27.127 --> 00:00:28.149
+of the functions.
+
+00:00:28.699 --> 00:00:31.871
+From those, it works out what
+each call should return.
+
+00:00:31.871 --> 00:00:36.101
+Every limit gets a case exactly on
+it, like one hundred dollars or more.
+
+00:00:36.651 --> 00:00:39.655
+Then those answers are
+compared with the real code.
+
+00:00:39.655 --> 00:00:44.132
+Where they disagree, a second conversation
+works it out again, without being
+
+00:00:44.132 --> 00:00:45.840
+told that anything was wrong.
+
+00:00:47.433 --> 00:00:49.783
+Only now does the agent see the code.
+
+00:00:49.783 --> 00:00:54.293
+It plans test cases, writes them,
+runs them, and reads what comes back.
+
+00:00:54.843 --> 00:00:58.666
+Every result goes into the next
+step, until nothing is left to fix.
+
+00:01:00.267 --> 00:01:02.945
+This is a real run,
+recorded in a terminal.
+
+00:01:02.945 --> 00:01:07.617
+For the demonstration, the model's
+replies were written in advance, so that
+
+00:01:07.617 --> 00:01:12.351
+anyone can repeat it for free. The tests,
+the measurements and the decisions
+
+00:01:12.351 --> 00:01:12.912
+are real.
+
+00:01:13.462 --> 00:01:16.614
+The first version has three
+tests, and all three pass.
+
+00:01:16.614 --> 00:01:17.957
+The gate still says no.
+
+00:01:19.567 --> 00:01:24.452
+Passing is not enough. So CaseForge
+plants small bugs in a copy of the code,
+
+00:01:24.452 --> 00:01:27.024
+one at a time, and runs the tests again.
+
+00:01:27.574 --> 00:01:29.714
+If a test fails, the bug was caught.
+
+00:01:29.714 --> 00:01:32.983
+If everything stays green,
+the tests have a blind spot.
+
+00:01:33.533 --> 00:01:39.296
+This first version ran 84 percent of the
+code, but caught only 16 of 28 planted
+
+00:01:39.296 --> 00:01:39.661
+bugs.
+
+00:01:41.267 --> 00:01:44.918
+Those gaps go back to the
+agent, and it adds the edges.
+
+00:01:44.918 --> 00:01:47.242
+Quantities just outside the limits.
+
+00:01:47.242 --> 00:01:50.628
+An unknown coupon. An order
+exactly on a threshold.
+
+00:01:51.178 --> 00:01:53.726
+Ten tests. Every branch covered.
+
+00:01:53.726 --> 00:01:56.035
+28 of 28 planted bugs caught.
+
+00:01:57.633 --> 00:02:00.584
+But one test fails, and this
+time the test is right.
+
+00:02:01.134 --> 00:02:04.070
+The requirement says one
+hundred dollars or more.
+
+00:02:04.070 --> 00:02:06.227
+The code says more than one hundred.
+
+00:02:06.227 --> 00:02:10.002
+So an order of exactly one hundred
+dollars misses its discount.
+
+00:02:10.552 --> 00:02:13.967
+CaseForge keeps the correct
+test, and files a defect.
+
+00:02:13.967 --> 00:02:18.993
+That claim has to be proven too: the same
+test must pass on a copy of the code
+
+00:02:18.993 --> 00:02:20.990
+that gives the required result.
+
+00:02:22.600 --> 00:02:25.104
+The model never decides that it is done.
+
+00:02:25.104 --> 00:02:26.732
+Ordinary Python code does.
+
+00:02:27.282 --> 00:02:30.815
+It runs the tests again,
+backwards, and a second time.
+
+00:02:30.815 --> 00:02:35.722
+It refuses tests that are always true,
+invented bugs, and requirements that
+
+00:02:35.722 --> 00:02:36.638
+nobody tested.
+
+00:02:37.188 --> 00:02:39.345
+We tried to cheat it in eleven ways.
+
+00:02:39.345 --> 00:02:41.921
+The previous version
+fell for nine of them.
+
+00:02:41.921 --> 00:02:43.598
+This one rejects all eleven.
+
+00:02:45.200 --> 00:02:47.227
+Everything ends up in one report.
+
+00:02:47.227 --> 00:02:51.710
+The first page says, in plain words,
+whether you can rely on these tests.
+
+00:02:52.260 --> 00:02:54.689
+Follow a requirement to
+the tests that check it.
+
+00:02:55.239 --> 00:02:59.496
+Open a defect to see why it is believed,
+and the lines that reproduce it.
+
+00:03:00.046 --> 00:03:02.737
+Each planted bug sits
+beside its line of code.
+
+00:03:02.737 --> 00:03:05.194
+Select one, and see which tests caught it.
+
+00:03:05.744 --> 00:03:08.991
+Compare any two versions, and
+see exactly what got better.
+
+00:03:10.600 --> 00:03:14.224
+In your own project, point it at
+a module and its requirements.
+
+00:03:14.224 --> 00:03:16.985
+Use Claude, or a free
+model on your own machine.
+
+00:03:17.535 --> 00:03:22.015
+Already have tests? The check command
+puts them through the same gate in your
+
+00:03:22.015 --> 00:03:23.469
+pipeline, without any AI.
+
+00:03:25.067 --> 00:03:27.540
+It has limits. It is an early version.
+
+00:03:27.540 --> 00:03:31.446
+It handles one Python module at
+a time, and only unit tests.
+
+00:03:31.446 --> 00:03:34.311
+And a person should
+still review the result.
+
+00:03:34.861 --> 00:03:37.996
+But when these tests pass,
+you know what that is worth.
+
+00:03:37.996 --> 00:03:40.219
+CaseForge. Tests that prove themselves.
+

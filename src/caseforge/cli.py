@@ -144,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"\n{name.upper()}{colon}{detail}: {report.verdict(data)}")
     for item in data["gate"]:
         print(f"  {'ok ' if item['passed'] else 'GAP'} {item['title']}: {item['measured']} (target {item['target']})")
+        for gap in item["gaps"]:  # the first lines say what is wrong, the report has the rest
+            lines = gap.partition("\nOutput of pytest:")[0].splitlines()[:8]
+            print("\n".join(f"        {line[:400]}" for line in lines))
     if data["check_summary"]:
         print(f"Requirements check: {data['check_summary']}.")
     for item in data["review"]:

@@ -78,8 +78,8 @@ The second command runs the demo with no network at all. See [Usage](USAGE.md#co
 | | How |
 |---|---|
 | Linux (Ubuntu), Python 3.11 and 3.13 | Full test suite and demo, on every push |
-| macOS, Python 3.11 and 3.13 | Full test suite and demo, on every push |
 | Windows, Python 3.11 and 3.13 | Full test suite and demo, on every push |
+| macOS | **Not verified yet.** The same jobs are set up, but GitHub had no macOS machine free while this version was made |
 | Container | Built, and the demo run without a network, on every push |
 | Report in Chromium | Opened, clicked through and measured at phone, tablet and desktop width, on every push |
 | Report in Firefox and Safari | Not tested |

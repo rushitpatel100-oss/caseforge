@@ -184,3 +184,13 @@ def test_a_dangling_link_does_not_stop_the_copy(tmp_path):
     except OSError:
         pytest.skip("this system does not allow links")
     assert call(Workspace(project, project / "m.py", None, tmp_path / "s"), "list_files") == "m.py"
+
+
+def test_a_failing_run_leads_with_the_reasons_and_does_not_tick_the_mutation_score(tmp_path):
+    noise = ("import warnings\ndef test_z():\n    for n in range(300): warnings.warn(f'number {n} ' + 'x' * 80)\n"
+             "    assert f(1)")
+    checks = {c.key: c for c in module(tmp_path, ADD_ONE, OK + "import subprocess, sys\ndef test_a():\n"
+                                       "    assert not subprocess.call([sys.executable, '-V'])\n" + noise).gate()}
+    reason = checks["tests"].gaps[0].splitlines()[1]
+    assert reason.startswith("- test_a: PermissionError") and "--allow programs" in reason
+    assert checks["mutation"].measured == "not measured" and not checks["mutation"].passed

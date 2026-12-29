@@ -104,6 +104,8 @@ Without a requirements file, CaseForge can still write tests and measure them, b
 | Agent log | What did the model do, in which order, and at what cost in tokens and time? |
 | About this run | Model, versions, targets, durations |
 
+![A confirmed defect with the steps to reproduce it](images/report-defects.png)
+
 The label at the top always says where a run comes from: a scripted demo, a live model, or a check without AI.
 
 A defect is **confirmed** when two blind answers agree, the test fails on your code, and the same test passes on a copy of the code that gives the required result. Anything less is **claimed**, and the run ends as "needs review" instead of "passed".

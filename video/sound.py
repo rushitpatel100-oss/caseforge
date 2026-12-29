@@ -194,7 +194,7 @@ def main() -> None:
         gain, g = np.empty(len(loud)), 1.0
         ahead = np.convolve(loud, np.ones(61), "full")[60:60 + len(loud)] > 0  # begins 0.3 s before the voice
         for i, talking in enumerate(ahead):
-            g += ((0.3 if talking else 1) - g) * (0.035 if talking else 0.008)
+            g += ((0.19 if talking else 1) - g) * (0.035 if talking else 0.008)
             gain[i] = g
         gain = np.interp(np.arange(len(voice)), np.arange(len(gain)) * step, gain)
         tune = music(video["seconds"], [(s["start"], LEVELS[s["id"]]) for s in video["scenes"]])

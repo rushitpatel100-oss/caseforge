@@ -45,6 +45,26 @@ These are the attempts we thought of, not all that exist.
 
 The replies of the model are scripted in both. The table shows that the engine still does its job, not that a model got better.
 
+## Existing tests of published libraries
+
+`caseforge check` on three libraries from PyPI with the tests that come with them, 29 December 2026, no AI involved:
+
+| Library, module | Tests | Branch coverage | Planted bugs caught | Gate |
+|---|---|---|---|---|
+| toolz 1.2.0, `dicttoolz.py` | 21 | 99.3% | 40 of 43 | passed |
+| iniconfig 2.3.1, `_parse.py` | 34 | 98.5% | 70 of 78 | passed |
+| semver 3.2.2, `version.py` | 191 | 100% | 73 of 80 | passed, see below |
+
+- semver needs `--allow programs`, because two tests start Python. The file `test_optional_native_backend.py` was left out: its test is skipped when an optional package is missing, and the gate accepts no skipped test.
+- Not every missed bug is a gap. In toolz, all three misses are in a line that only chooses the faster of two ways to the same result, so no test of the result can notice them.
+- The first try found two faults in CaseForge, now fixed: a test of iniconfig was wrongly said to check nothing, and the reason for semver's failures was buried under warnings.
+
+To repeat one: unpack the source package from PyPI, go into its folder, and run for example
+
+```bash
+caseforge check toolz/dicttoolz.py --tests toolz/tests/test_dicttoolz.py
+```
+
 ## CaseForge on its own tests
 
 `caseforge check` measures parts of CaseForge's own test suite in CI:
@@ -58,10 +78,10 @@ The first measurement of `mutation.py` was 55%. The misses showed real gaps, and
 
 ## Live runs with a model
 
-LIVE_RUNS
+A run of this version with a small local model is in progress and will be added here, whatever its result.
 
 ## What is not known
 
 - **How well Claude does with this version.** Runs with Claude cost money and were not made for this release. The connection is tested against a local server that speaks the same protocol.
-- **How it does on larger projects.** Everything here uses small modules.
+- **How it does on larger projects.** The largest module here is semver's `version.py`. No application with a database, a server or many dependencies was tried.
 - **Whether teams find more bugs with it.** Section 5 of the [design guide](GUIDE.md) says how to measure that on your own code.

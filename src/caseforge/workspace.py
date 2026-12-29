@@ -223,7 +223,7 @@ class Workspace:
 
         bad = outcomes.count("failed")
         add("tests", "All tests pass", "timed out" if run.timed_out else f"{len(outcomes) - bad} of {len(outcomes)}",
-            "all", [] if run.ok else [f"The test run fails:\n{run.output}"])
+            "all", [] if run.ok else [f"The test run fails:\n{self._failures(run)}{run.output}"])
         reached = "" if run.reached or not run.ok else (
             f" The tests never ran {self.target}: they must import the module as `{self.module}`.")
         add("coverage", "Branch coverage", f"{run.coverage:.1f}%", f"{self.min_coverage:g}%",
@@ -242,7 +242,7 @@ class Workspace:
                     "Surviving mutants:\n" + "\n".join(mutation.survivors)])
         else:
             add("mutation", "Mutation score", "not measured", f"{self.min_mutation:g}%",
-                [] if not run.ok else ["The mutation score could not be measured."])
+                ["The mutation score can only be measured once all tests pass."])
         if self.written_by_agent:
             tests = lint.count_tests(self.test_code)
             add("size", "The suite stays small", tests, f"at most {self.max_tests}",
@@ -277,6 +277,15 @@ class Workspace:
         add("defects", "Every expected failure shows a real defect", f"{len(self.bugs)} reported",
             "each with its own failing test", gaps)
         return checks
+
+    @staticmethod
+    def _failures(run: TestRun) -> str:
+        """The reasons first: in pytest's own output they can be far from the end, or cut off."""
+        failed = [t for t in run.details if t["outcome"] == "failed"]
+        lines = [f"- {t['name']}: {t['error']}: {t['message'].strip()[:300]}\n" for t in failed[:10]]
+        if len(failed) > 10:
+            lines.append(f"- and {len(failed) - 10} more\n")
+        return "".join(lines) + ("Output of pytest:\n" if lines else "")
 
     def _defect_gaps(self, run: TestRun) -> list[str]:
         """An expected failure is where a suite could hide anything, so each must be strict, reported and genuine."""

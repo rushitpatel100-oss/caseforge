@@ -1,6 +1,7 @@
 """Finds tests that cannot fail on a wrong result, by reading them. No test is run here."""
 
 import ast
+from collections.abc import Iterator
 
 Function = (ast.FunctionDef, ast.AsyncFunctionDef)
 
@@ -20,10 +21,19 @@ def _proves_nothing(test: ast.expr) -> bool:
     return not any(isinstance(n, (ast.Name, ast.Attribute, ast.Call)) for n in ast.walk(test))
 
 
+def _own_nodes(function: ast.AST) -> Iterator[ast.AST]:
+    """Everything in a function except what stands in functions or classes defined inside it."""
+    for child in ast.iter_child_nodes(function):
+        if not isinstance(child, (*Function, ast.ClassDef, ast.Lambda)):
+            yield child
+            yield from _own_nodes(child)
+
+
 def without_checks(code: str) -> list[str]:
-    """Tests with no assert that can fail, no pytest.raises, and no helper that has one."""
+    """Tests with no assert that can fail, no pytest.raises, no raise of their own, and no helper that has one."""
     functions = [n for n in ast.walk(ast.parse(code)) if isinstance(n, Function)]
-    checking: set[str] = set()
+    # `raise` in the test or its helper reports a failure too, but one in a fake defined inside the test does not.
+    checking = {f.name for f in functions if any(isinstance(n, ast.Raise) and n.exc for n in _own_nodes(f))}
 
     def checks(node: ast.AST) -> bool:
         if isinstance(node, ast.Assert):

@@ -94,7 +94,7 @@ function blind(root, { L, D, short, sound }) {
   if (!short) sound("chime", T.again + 2.6, 0.5);
   return (t) => {
     show(left, t, short ? 0 : 0.2, { x: -30, y: 0 }); show(src, t, T.hide, { x: -30, y: 0 });
-    show(seen, t, at(L[0], 0.7), { end: T.rows - 0.9 });
+    show(seen, t, at(L[0], 0.4), { end: T.rows - 0.9 });
     const lift = go(t, T.code - 0.35, 0.7, ease);
     shut.style.transform = `translateY(${(1 - go(t, T.hide + 0.5, 0.6, ease)) * -110 + lift * 110}%)`;
     src.querySelector(".code").style.filter = `blur(${5 * (1 - lift)}px)`;
@@ -158,12 +158,12 @@ const events = (cast) => { // whole lines, each with the second at which it was 
 
 function terminal(root, { L, D, sound }) {
   const all = events(D.demo), stop = all.findIndex(([, x]) => x.includes("rejected"));
-  const rows = all.slice(0, stop + 1), run = screen(rows, 25), cmd = `$ ${D.demo.command}`;
-  const typed = h("div", { class: "mono", css: "position:absolute;left:34px;top:84px;font:600 27px var(--mono)" });
-  run.body.style.top = "136px";
+  const rows = all.slice(0, stop + 1), run = screen(rows, 31), cmd = `$ ${D.demo.command}`;
+  const typed = h("div", { class: "mono", css: "position:absolute;left:34px;top:88px;font:600 34px var(--mono)" });
+  run.body.style.top = "156px"; run.body.style.lineHeight = "1.95";
   const win = card(110, 90, 1700, 820, "<b>Terminal</b>", typed, run.body);
   const note = h("div", { class: "tag" }, "Recorded run of the scripted demo. Shown slower than it ran.");
-  const facts = h("div", { class: "abs", css: "left:144px;top:712px;display:flex;gap:22px" }, h("div", { class: "chip" }, icon(true), "3 of 3 tests pass"), h("div", { class: "chip" }, icon(false), "Gate: rejected"));
+  const facts = h("div", { class: "abs", css: "left:144px;top:800px;display:flex;gap:22px" }, h("div", { class: "chip" }, icon(true), "3 of 3 tests pass"), h("div", { class: "chip" }, icon(false), "Gate: rejected"));
   root.append(win, note, facts);
   const no = at(L[1], 0.8), first = 2.2, times = rows.map((_, i) => i === stop ? no : mix(first, L[1].start - 0.6, i / (stop - 1)));
   times.forEach((x, i) => sound(i === stop ? "low" : "tick", x, i === stop ? 1 : 0.3)); for (let i = 0; i < 7; i++) sound("key", 0.8 + i * 0.13, 0.5);
