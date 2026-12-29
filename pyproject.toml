@@ -4,21 +4,22 @@ build-backend = "hatchling.build"
 
 [project]
 name = "caseforge"
-version = "0.1.0"
+version = "0.2.0"
 description = "An AI agent that designs, writes, runs and proves test cases for Python code"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["anthropic>=2.25,<3", "coverage>=7.6", "pydantic>=2", "pytest>=8"]
+dependencies = ["anthropic>=2.25,<3", "coverage>=7.10", "pydantic>=2", "pytest>=8"]
 
 [project.scripts]
 caseforge = "caseforge.cli:main"
 
 [dependency-groups]
-dev = ["ruff"]
+dev = ["pytest-xdist", "ruff"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]
 
 [tool.ruff]
 line-length = 120
