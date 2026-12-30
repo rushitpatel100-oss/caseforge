@@ -18,6 +18,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from caseforge import agent, demo
 from caseforge.workspace import Workspace
 
 HERE = Path(__file__).resolve().parent
@@ -50,6 +51,25 @@ def probes(source: Path) -> list[list[str]]:
     return [[r[0].strip(), r[1].strip()] for r in rows[1:]]
 
 
+def first_gate(work: Path) -> list[dict]:
+    """What the quality gate measured when it rejected the first version of the tests in the demo."""
+    found, measure = [], Workspace.gate
+
+    def gate(self: Workspace) -> list:
+        checks = measure(self)
+        if not found:
+            found.extend({"title": c.title, "measured": c.measured, "passed": c.passed, "gaps": c.gaps} for c in checks)
+        return checks
+
+    Workspace.gate = gate
+    try:
+        ws = Workspace(work, work / "pricing.py", work / "requirements.md", Path(tempfile.mkdtemp()))
+        agent.run(ws, demo.scripted_model(), log=lambda _: None)
+    finally:
+        Workspace.gate = measure
+    return found
+
+
 def first_version(work: Path) -> list[dict]:
     """The planted bugs of the first version of the tests, with the tests that caught each."""
     code = json.loads((OUT / "run.json").read_text(encoding="utf-8"))["history"][0]["code"]
@@ -72,13 +92,14 @@ def main() -> None:
         for file in ("pricing.py", "requirements.md"):
             shutil.copy(REPO / "src/caseforge/sample" / file, work)
         forge = [sys.executable, "-m", "caseforge"]
-        demo = record("caseforge demo", [*forge, "demo"], work)
+        shown = record("caseforge demo", [*forge, "demo"], work)
         for file in ("run.json", "report.html"):
             shutil.copy(work / "caseforge-out" / file, OUT)
         shutil.copy(work / "caseforge-out/test_pricing_caseforge.py", work / "test_pricing.py")
         check = record("caseforge check pricing.py --tests test_pricing.py",
                        [*forge, "check", "pricing.py", "--tests", "test_pricing.py"], work)
         first = first_version(work)
+        rejected = first_gate(work)
         # The example of the opening scene: a test that agrees with the code, and what the code returns near the limit.
         (work / "test_agrees.py").write_text(
             "from pricing import order_total\n\n\n"
@@ -93,10 +114,12 @@ def main() -> None:
         found = dict(zip(folders, pool.map(lambda f: probes(f.resolve() / "src"), folders.values()), strict=True))
     if "old" not in found and (OUT / "probes.json").is_file():
         found["old"] = json.loads((OUT / "probes.json").read_text())["old"]
-    for name, data in {"demo": demo, "check": check, "agrees": agrees, "probes": found, "first": first,
+    for name, data in {"demo": shown, "check": check, "agrees": agrees, "probes": found, "first": first,
+                       "rejected": rejected,
                        "values": json.loads(values)}.items():
         (OUT / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
-    print(f"demo exit {demo['exit']} in {demo['seconds']} s, check exit {check['exit']}, agrees exit {agrees['exit']}")
+    print(f"demo exit {shown['exit']} in {shown['seconds']} s, "
+          f"check exit {check['exit']}, agrees exit {agrees['exit']}")
 
 
 if __name__ == "__main__":

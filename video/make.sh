@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
-# Build both videos from the recordings. See README.md for what has to be installed.
-#   video/make.sh <folder with the Kokoro model files>
+# Build both films from the recordings. See README.md for what has to be installed.
+#   video/make.sh <path to FluidR3_GM.sf2>
 set -euo pipefail
 cd "$(dirname "$0")"
-python narrate.py "${1:?folder with kokoro-v1.0.onnx and voices-v1.0.bin}"
-for video in caseforge-demo caseforge-promo; do node render.cjs video "$video"; done
+soundfont=$(realpath "${1:?path to FluidR3_GM.sf2}")
+python narrate.py takes 1; python narrate.py cut
+python narrate.py takes 3; python narrate.py cut   # further takes, only of lines that were not good yet
+for film in demo promo; do
+  node report.cjs "$film"
+  node render.cjs film "$film"
+  python sound.py "$film" "$soundfont"
+done
 node render.cjs thumbnails
-python sound.py
-./assemble.sh
+./assemble.sh demo promo

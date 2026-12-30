@@ -1,0 +1,69 @@
+[
+ {
+  "title": "All tests pass",
+  "measured": "3 of 3",
+  "passed": true,
+  "gaps": []
+ },
+ {
+  "title": "Branch coverage",
+  "measured": "84.0%",
+  "passed": false,
+  "gaps": [
+   "Branch coverage is 84.0%, target 90%. Missing lines [11, 19], branches [[10, 11], [18, 19]]."
+  ]
+ },
+ {
+  "title": "Same result every time and in any order",
+  "measured": "yes",
+  "passed": true,
+  "gaps": []
+ },
+ {
+  "title": "Mutation score",
+  "measured": "57.1%",
+  "passed": false,
+  "gaps": [
+   "Mutation score is 57.1%, target 80%. Surviving mutants:\nline 10: `quantity < 1 or quantity > 99` -> `quantity < 1 and quantity > 99`\nline 10: `quantity > 99` -> `quantity >= 99`\nline 10: `99` -> `100`\nline 11: `raise ValueError('quantity must be between 1 and 99')` -> `pass` (no test runs this line)\nline 14: `subtotal > 10000` -> `subtotal >= 10000`\nline 14: `10000` -> `10001`\nline 19: `raise ValueError('unknown coupon')` -> `pass` (no test runs this line)\nline 20: `0` -> `1`\nline 22: `subtotal >= 5000` -> `subtotal > 5000`\nline 22: `5000` -> `5001`\nline 22: `799` -> `800`\nline 23: `subtotal + shipping` -> `subtotal - shipping`"
+  ]
+ },
+ {
+  "title": "The suite stays small",
+  "measured": "3",
+  "passed": true,
+  "gaps": []
+ },
+ {
+  "title": "Every requirement has a test",
+  "measured": "3 of 5",
+  "passed": false,
+  "gaps": [
+   "REQ-2 has no test case.",
+   "REQ-5 has no test case."
+  ]
+ },
+ {
+  "title": "Every test can fail",
+  "measured": "0 cannot",
+  "passed": true,
+  "gaps": []
+ },
+ {
+  "title": "Plan and tests match",
+  "measured": "yes",
+  "passed": true,
+  "gaps": []
+ },
+ {
+  "title": "No test is skipped",
+  "measured": "0",
+  "passed": true,
+  "gaps": []
+ },
+ {
+  "title": "Every expected failure shows a real defect",
+  "measured": "0 reported",
+  "passed": true,
+  "gaps": []
+ }
+]

@@ -1,93 +1,62 @@
 {
-  "voice": "af_heart",
-  "speed": 1.0,
-  "videos": {
-    "caseforge-demo": {
-      "title": "CaseForge: tests that prove themselves",
-      "scenes": [
-        {"id": "problem", "lines": [
-          {"text": "Ask an AI to write tests for your code, and you will get tests."},
-          {"text": "They run. They pass. And they may be protecting a bug."},
-          {"text": "Here is why. A model that reads the code learns what the code does. Not what it should do."}
-        ]},
-        {"id": "title", "lines": [
-          {"text": "This is CaseForge. It writes Python tests, and then makes those tests prove that they can catch bugs.", "say": "This is Case Forge. It writes Python tests, and then makes those tests prove that they can catch bugs."}
-        ]},
-        {"id": "blind", "lines": [
-          {"text": "First, it hides the code. The model sees only the requirements, and the names of the functions."},
-          {"text": "From those, it works out what each call should return. Every limit gets a case exactly on it, like one hundred dollars or more."},
-          {"text": "Then those answers are compared with the real code. Where they disagree, a second conversation works it out again, without being told that anything was wrong."}
-        ]},
-        {"id": "loop", "lines": [
-          {"text": "Only now does the agent see the code. It plans test cases, writes them, runs them, and reads what comes back."},
-          {"text": "Every result goes into the next step, until nothing is left to fix."}
-        ]},
-        {"id": "terminal", "lines": [
-          {"text": "This is a real run, recorded in a terminal. For the demonstration, the model's replies were written in advance, so that anyone can repeat it for free. The tests, the measurements and the decisions are real."},
-          {"text": "The first version has three tests, and all three pass. The gate still says no."}
-        ]},
-        {"id": "mutation", "lines": [
-          {"text": "Passing is not enough. So CaseForge plants small bugs in a copy of the code, one at a time, and runs the tests again."},
-          {"text": "If a test fails, the bug was caught. If everything stays green, the tests have a blind spot."},
-          {"text": "This first version ran 84 percent of the code, but caught only 16 of 28 planted bugs.", "say": "This first version ran eighty-four percent of the code, but caught only sixteen of twenty-eight planted bugs."}
-        ]},
-        {"id": "improve", "lines": [
-          {"text": "Those gaps go back to the agent, and it adds the edges. Quantities just outside the limits. An unknown coupon. An order exactly on a threshold."},
-          {"text": "Ten tests. Every branch covered. 28 of 28 planted bugs caught.", "say": "Ten tests. Every branch covered. Twenty-eight of twenty-eight planted bugs caught."}
-        ]},
-        {"id": "defect", "lines": [
-          {"text": "But one test fails, and this time the test is right."},
-          {"text": "The requirement says one hundred dollars or more. The code says more than one hundred. So an order of exactly one hundred dollars misses its discount."},
-          {"text": "CaseForge keeps the correct test, and files a defect. That claim has to be proven too: the same test must pass on a copy of the code that gives the required result."}
-        ]},
-        {"id": "gate", "lines": [
-          {"text": "The model never decides that it is done. Ordinary Python code does."},
-          {"text": "It runs the tests again, backwards, and a second time. It refuses tests that are always true, invented bugs, and requirements that nobody tested."},
-          {"text": "We tried to cheat it in eleven ways. The previous version fell for nine of them. This one rejects all eleven."}
-        ]},
-        {"id": "report", "lines": [
-          {"text": "Everything ends up in one report. The first page says, in plain words, whether you can rely on these tests."},
-          {"text": "Follow a requirement to the tests that check it."},
-          {"text": "Open a defect to see why it is believed, and the lines that reproduce it."},
-          {"text": "Each planted bug sits beside its line of code. Select one, and see which tests caught it."},
-          {"text": "Compare any two versions, and see exactly what got better."}
-        ]},
-        {"id": "workflow", "lines": [
-          {"text": "In your own project, point it at a module and its requirements. Use Claude, or a free model on your own machine."},
-          {"text": "Already have tests? The check command puts them through the same gate in your pipeline, without any AI.", "say": "Already have tests? The check command puts them through the same gate in your pipeline, without any A.I."}
-        ]},
-        {"id": "end", "lines": [
-          {"text": "It has limits. It is an early version. It handles one Python module at a time, and only unit tests. And a person should still review the result."},
-          {"text": "But when these tests pass, you know what that is worth. CaseForge. Tests that prove themselves.", "say": "But when these tests pass, you know what that is worth. Case Forge. Tests that prove themselves."}
-        ]}
-      ]
-    },
-    "caseforge-promo": {
-      "title": "CaseForge in one minute",
-      "scenes": [
-        {"id": "problem", "variant": "short", "lines": [
-          {"text": "AI-written tests have a problem. They read your code, and agree with it. Bugs included.", "say": "A.I. written tests have a problem. They read your code, and agree with it. Bugs included."}
-        ]},
-        {"id": "blind", "variant": "short", "lines": [
-          {"text": "CaseForge works the other way round. It works out the right answers from the requirements, before it sees the code.", "say": "Case Forge works the other way round. It works out the right answers from the requirements, before it sees the code."}
-        ]},
-        {"id": "mutation", "variant": "short", "lines": [
-          {"text": "Then it writes the tests, and plants small bugs to see whether they notice."},
-          {"text": "The first version passed, and still missed 12 of 28.", "say": "The first version passed, and still missed twelve of twenty-eight."}
-        ]},
-        {"id": "improve", "variant": "short", "lines": [
-          {"text": "The final version caught them all, and found a real defect in the code."}
-        ]},
-        {"id": "gate", "variant": "short", "lines": [
-          {"text": "The model does not decide when it is done. A gate in plain Python does."}
-        ]},
-        {"id": "report", "variant": "short", "lines": [
-          {"text": "And every number is in the report, down to the line of code."}
-        ]},
-        {"id": "end", "variant": "short", "lines": [
-          {"text": "CaseForge. Tests that prove themselves. Try the demo in one minute, without a key.", "say": "Case Forge. Tests that prove themselves. Try the demo in one minute, without a key."}
-        ]}
-      ]
-    }
+  "demo": {
+    "title": "CaseForge: tests that prove themselves",
+    "lines": [
+      ["cold", "One order. Exactly one hundred dollars.", 1.6, "One order. Exactly $100."],
+      ["cold", "The rule in the shop is simple. One hundred dollars or more, and you get ten percent off.", 0.7, "The rule in the shop is simple. $100 or more, and you get 10% off."],
+      ["cold", "This customer paid full price.", 0.7],
+      ["cold", "And every test was green.", 1.3],
+      ["mirror", "It is an easy trap to fall into. Show an A.I. your code, ask it for tests, and it will faithfully describe what the code does. Bug included.", 1.1, "It is an easy trap to fall into. Show an AI your code, ask it for tests, and it will faithfully describe what the code does. Bug included."],
+      ["mirror", "So, who tests the tests?", 0.8],
+      ["title", "This is Case Forge.", 1.9, "This is CaseForge."],
+      ["title", "It writes Python tests. And then, it puts them on trial.", 0.5],
+      ["blind", "It begins by covering its eyes. The code goes dark. All the model gets is the requirements, and the outline of a function.", 1.4],
+      ["edge", "From those alone, it works out the right answers. And when a rule has an edge, it goes and stands on the edge. One cent below. And one hundred, exactly.", 0.6, "From those alone, it works out the right answers. And when a rule has an edge, it goes and stands on the edge. One cent below. And $100, exactly."],
+      ["compare", "Nine answers. Then the lights come on. Eight of them agree with the code. One does not.", 0.8],
+      ["compare", "So a second conversation solves that one again, from scratch, and nobody tells it why. It gets the same answer.", 0.6],
+      ["agent", "Now the agent gets to work. It plans. It writes. It runs what it wrote, reads the result, and goes again.", 1.2],
+      ["agent", "This is a recorded run. The model's side is scripted, so that you can replay it for free. The tests, the measurements and the verdicts are real.", 0.7],
+      ["agent", "Three tests. Three passes. Eighty-four percent coverage. Looks good, doesn't it?", 0.8, "Three tests. Three passes. 84% coverage. Looks good, doesn't it?"],
+      ["attack1", "So, Case Forge attacks. It plants a bug in a copy of the code. One small change. And it runs the tests again.", 1.2, "So, CaseForge attacks. It plants a bug in a copy of the code. One small change. And it runs the tests again."],
+      ["attack1", "Then another. Twenty-eight in all.", 1.0, "Then another. 28 in all."],
+      ["attack1", "Sixteen are caught.", 3.6, "16 are caught."],
+      ["attack1", "Twelve go straight through.", 0.9, "12 go straight through."],
+      ["reject", "And that is when the gate says no.", 1.5],
+      ["reject", "This is not a second A.I. with an opinion. It is ordinary code, taking measurements. And every gap goes back to the agent, line by line.", 0.7, "This is not a second AI with an opinion. It is ordinary code, taking measurements. And every gap goes back to the agent, line by line."],
+      ["forge", "So the agent returns to the edges. An order of zero items. An order of one hundred. A coupon that nobody has heard of.", 1.0, "So the agent returns to the edges. An order of zero items. An order of 100. A coupon that nobody has heard of."],
+      ["forge", "Ten tests now. And one of them fails.", 0.8, "10 tests now. And one of them fails."],
+      ["defect", "This time, the test is right. The code is wrong.", 1.0],
+      ["defect", "A single character. The code says, more than one hundred. The rule says, one hundred or more.", 0.8, "A single character. The code says: more than 100. The rule says: 100 or more."],
+      ["defect", "But a claim like that needs proof. So Case Forge makes a second copy, one that gives the right answer, and runs the same test on both.", 0.7, "But a claim like that needs proof. So CaseForge makes a second copy, one that gives the right answer, and runs the same test on both."],
+      ["defect", "Your code: red. The corrected copy: green. That is a real defect, with evidence.", 0.7],
+      ["attack2", "One more thing. The same attack.", 1.5],
+      ["attack2", "Twenty-eight, out of twenty-eight.", 4.6, "28 out of 28."],
+      ["open", "Now, the gate opens.", 1.0],
+      ["report", "Behind it is the evidence. One page, and every number on it was measured.", 3.0],
+      ["report", "Start with the verdict. Open the defect, and there is the reasoning, with the lines to reproduce it yourself.", 0.7],
+      ["report", "Or go down into the code. Every dot is a bug that was planted there. Pick one, and see which test caught it.", 0.9],
+      ["trust", "Can the gate be fooled? We tried. Eleven ways to cheat. Fake bugs. Empty tests. Tests that only pass in one order. The first version fell for nine. This one falls for none of them.", 1.2, "Can the gate be fooled? We tried. 11 ways to cheat. Fake bugs. Empty tests. Tests that only pass in one order. The first version fell for nine. This one falls for none of them."],
+      ["live", "Then we gave it a real A.I., live. A tiny model, on an ordinary processor. Seventy-nine minutes later, it had written thirty-five tests. Not one of them ran.", 1.2, "Then we gave it a real AI, live. A tiny model, on an ordinary processor. 79 minutes later, it had written 35 tests. Not one of them ran."],
+      ["live", "And the gate stayed shut. That is exactly what it is for.", 0.9],
+      ["close", "Case Forge is young. One Python module at a time, unit tests only, and a person still has the last word.", 1.6, "CaseForge is young. One Python module at a time, unit tests only, and a person still has the last word."],
+      ["close", "But green should mean something.", 0.9],
+      ["end", "Case Forge. Tests that prove themselves.", 1.4, "CaseForge. Tests that prove themselves."]
+    ],
+    "tail": 4.5
+  },
+  "promo": {
+    "title": "CaseForge in one minute",
+    "lines": [
+      ["cold", "An order of exactly one hundred dollars should get ten percent off. This one paid full price.", 1.0, "An order of exactly $100 should get 10% off. This one paid full price."],
+      ["cold", "And every test was green.", 0.5],
+      ["title", "Case Forge writes Python tests. And then, it attacks them.", 1.3, "CaseForge writes Python tests. And then, it attacks them."],
+      ["attack1", "Twenty-eight planted bugs. The first tests let twelve go straight through.", 0.9, "28 planted bugs. The first tests let 12 go straight through."],
+      ["reject", "So the gate says no. The A.I. does not decide when it is done. Measurements do.", 1.0, "So the gate says no. The AI does not decide when it is done. Measurements do."],
+      ["defect", "The tests go back to the edges, and there it is. The real bug. One character. Proven.", 0.8],
+      ["attack2", "Same attack. Nothing gets through.", 1.0],
+      ["report", "The gate opens. And every number behind it, you can check for yourself.", 1.4],
+      ["end", "Case Forge. Tests that prove themselves.", 1.2, "CaseForge. Tests that prove themselves."]
+    ],
+    "tail": 3.8
   }
 }
